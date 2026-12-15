@@ -126,7 +126,7 @@ export default function WorkspacePage() {
         }
 
         versionCounterRef.current = latest.versionNumber
-        setVersions(versionsFromDb.map((version: any) => {
+        const mappedVersions = versionsFromDb.map((version: any) => {
           const spec = parseJson<{ plan?: GenerationResult['plan']; explanation?: GenerationResult['explanation']; prompt?: string; files?: ProjectFile[] }>(version.backendSpec, {})
           return {
             version: version.versionNumber,
@@ -137,12 +137,41 @@ export default function WorkspacePage() {
             timestamp: version.createdAt,
             files: spec.files,
           }
-        }))
-        setMessages([{
-          id: `loaded-${Date.now()}`, role: 'assistant',
-          content: `Opened "${project.name}". Describe changes to modify it.`,
+        })
+        setVersions(mappedVersions)
+
+        const restoredMessages: ChatMessage[] = []
+        for (const v of mappedVersions) {
+          if (v.prompt) {
+            restoredMessages.push({
+              id: `hist-u-${v.version}`,
+              role: 'user',
+              content: v.prompt,
+              timestamp: v.timestamp,
+            })
+          }
+          restoredMessages.push({
+            id: `hist-a-${v.version}`,
+            role: 'assistant',
+            content: v.explanation?.explanation || `Generated v${v.version} for "${project.name}".`,
+            timestamp: v.timestamp,
+            generationResult: {
+              plan: v.plan,
+              generation: { code: v.code, componentList: [] },
+              explanation: v.explanation,
+              version: v.version,
+              timestamp: v.timestamp,
+              userPrompt: v.prompt,
+            },
+          })
+        }
+        restoredMessages.push({
+          id: `loaded-${Date.now()}`,
+          role: 'assistant',
+          content: `Opened "${project.name}" (v${latest.versionNumber}). Describe changes to modify it.`,
           timestamp: new Date().toISOString(),
-        }])
+        })
+        setMessages(restoredMessages)
       } else {
         setMessages([{
           id: `welcome-${Date.now()}`, role: 'assistant',
