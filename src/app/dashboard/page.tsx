@@ -4,9 +4,10 @@ import { useEffect, useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import {
-  Sparkles, Plus, FolderOpen, Trash2, Download,
+  Plus, FolderOpen, Trash2, Download,
   LogOut, ArrowRight, Clock, User, Rocket, Loader2
 } from 'lucide-react'
+import { Logo } from '@/components/ui/Logo'
 
 type SavedProject = {
   id: string
@@ -123,16 +124,8 @@ export default function DashboardPage() {
         backdropFilter: 'blur(12px)', position: 'sticky', top: 0, zIndex: 50,
         background: 'rgba(9,9,11,0.85)',
       }}>
-        <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: '#f0f2f5', fontWeight: 700, fontSize: '1rem' }}>
-          <div style={{
-            width: 30, height: 30, borderRadius: 8,
-            background: 'linear-gradient(135deg, #10b981, #059669)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            boxShadow: '0 0 12px rgba(16,185,129,0.25)',
-          }}>
-            <Sparkles size={14} color="white" />
-          </div>
-          SimplyUI
+        <Link href="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
+          <Logo size="md" />
         </Link>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <Link href="/community" style={{

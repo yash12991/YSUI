@@ -7,6 +7,7 @@ import {
   Sparkles, Zap, Users, ShieldCheck, Github,
   ArrowRight, Code2, Eye, Download, Layers, Rocket
 } from 'lucide-react'
+import { Logo } from '@/components/ui/Logo'
 
 export default function LandingPage() {
   const router = useRouter()
@@ -51,16 +52,8 @@ export default function LandingPage() {
         backdropFilter: 'blur(12px)', position: 'sticky', top: 0, zIndex: 50,
         background: 'rgba(9,9,11,0.8)',
       }}>
-        <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: '#f0f2f5', fontWeight: 700, fontSize: '1.05rem' }}>
-          <div style={{
-            width: 32, height: 32, borderRadius: 10,
-            background: 'linear-gradient(135deg, #10b981, #059669)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            boxShadow: '0 0 16px rgba(16,185,129,0.3)',
-          }}>
-            <Sparkles size={16} color="white" />
-          </div>
-          SimplyUI
+        <Link href="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
+          <Logo size="md" />
         </Link>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <Link href="/community" style={{

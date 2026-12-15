@@ -66,7 +66,7 @@
 
 .previewContainer {
   flex: 1;
-  overflow: hidden;
+  overflow: auto;
   background: var(--color-bg-primary);
   position: relative;
   height: 0; /* Combined with flex: 1 this forces the container to the correct height */

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Share2, Check, X, Loader } from 'lucide-react'
 
 interface ShareDialogProps {
@@ -56,7 +57,7 @@ export function ShareDialog({ code, title, userId, userName, componentList, outp
 
   if (!open) {
     return (
-      <button className="topBarButton" onClick={() => setOpen(true)} id="share-button" style={{
+      <button className="topBarButton" onClick={() => { setShareTitle(title || 'My Component'); setOpen(true); }} id="share-button" style={{
         display: 'inline-flex', alignItems: 'center', gap: '6px',
         padding: '6px 14px', border: '1px solid rgba(255,255,255,0.06)',
         borderRadius: '9999px', background: 'transparent',
@@ -72,9 +73,9 @@ export function ShareDialog({ code, title, userId, userName, componentList, outp
     )
   }
 
-  return (
+  const modal = (
     <div style={{
-      position: 'fixed', inset: 0, zIndex: 100,
+      position: 'fixed', inset: 0, zIndex: 1000,
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(8px)',
       fontFamily: "'Inter', system-ui, sans-serif",
@@ -145,6 +146,8 @@ export function ShareDialog({ code, title, userId, userName, componentList, outp
       <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     </div>
   )
+
+  return typeof document !== 'undefined' ? createPortal(modal, document.body) : null
 }
 
 const inputStyle: React.CSSProperties = {

@@ -12,9 +12,10 @@ import { ShareDialog } from '@/components/ShareDialog'
 import { ChatMessage, GenerationResult, ComponentNode, ComponentType, ProjectFile, VersionEntry } from '@/types'
 import { Template } from '@/lib/templates'
 import {
-  Sparkles, PanelLeft, Code2, Eye, Clock, RotateCcw,
+  PanelLeft, Code2, Eye, Clock, RotateCcw,
   Trash2, LogOut, Save, Download, ArrowLeft
 } from 'lucide-react'
+import { Logo } from '@/components/ui/Logo'
 
 type ViewTab = 'split' | 'code' | 'preview'
 type AuthUser = { id: string; email: string; name?: string | null }
@@ -386,10 +387,9 @@ export default function WorkspacePage() {
     <div className={styles.appContainer}>
       <div className={styles.topBar}>
         <div className={styles.topBarBrand}>
-          <Link href="/dashboard" style={{ display: 'flex', alignItems: 'center', gap: 6, textDecoration: 'none', color: 'inherit' }}>
+          <Link href="/dashboard" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none', color: 'inherit' }}>
             <ArrowLeft size={15} />
-            <Sparkles size={16} className={styles.topBarIcon} />
-            SimplyUI
+            <Logo size="sm" />
           </Link>
           <span className={styles.topBarBrandSub}>{projectName || 'Workspace'}</span>
         </div>

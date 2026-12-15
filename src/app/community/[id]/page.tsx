@@ -3,7 +3,8 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
-import { Sparkles, Heart, ArrowLeft, MessageCircle, Code2, Copy, Check, Clock, User } from 'lucide-react'
+import { Sparkles, Heart, ArrowLeft, MessageCircle, Code2, Copy, Check, Clock, User, Eye } from 'lucide-react'
+import LivePreview from '@/components/preview/LivePreview'
 
 interface ComponentDetail {
   id: string
@@ -26,6 +27,7 @@ export default function CommunityDetailPage() {
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
   const [liked, setLiked] = useState(false)
+  const [showCode, setShowCode] = useState(false)
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => { setMounted(true) }, [])
@@ -172,6 +174,16 @@ export default function CommunityDetailPage() {
               }}>
                 <Heart size={14} fill={liked ? '#fca5a5' : 'none'} /> {component.likes}
               </button>
+              <button onClick={() => setShowCode((v) => !v)} style={{
+                display: 'flex', alignItems: 'center', gap: '6px',
+                padding: '8px 16px', border: '1px solid rgba(255,255,255,0.06)',
+                borderRadius: '10px', background: showCode ? 'rgba(16,185,129,0.1)' : 'transparent',
+                color: showCode ? '#34d399' : '#6b7280', cursor: 'pointer',
+                fontSize: '0.8rem', fontWeight: 600, fontFamily: "'Inter', system-ui, sans-serif",
+                transition: 'all 0.2s',
+              }}>
+                <Code2 size={14} /> {showCode ? 'Hide Code' : 'Show Code'}
+              </button>
               <button onClick={handleCopy} style={{
                 display: 'flex', alignItems: 'center', gap: '6px',
                 padding: '8px 16px', border: '1px solid rgba(255,255,255,0.06)',
@@ -200,6 +212,40 @@ export default function CommunityDetailPage() {
             </span>
           </div>
 
+          {/* Live Preview */}
+          <div style={{
+            background: '#09090b',
+            border: '1px solid rgba(255,255,255,0.06)',
+            borderRadius: '14px',
+            overflow: 'hidden',
+            height: '540px',
+            display: 'flex',
+            flexDirection: 'column',
+            marginBottom: showCode ? '20px' : '0',
+          }}>
+            <div style={{
+              display: 'flex', alignItems: 'center', gap: '8px',
+              padding: '10px 16px',
+              borderBottom: '1px solid rgba(255,255,255,0.05)',
+              background: 'rgba(255,255,255,0.02)',
+              flexShrink: 0,
+            }}>
+              <Eye size={14} style={{ color: '#10b981' }} />
+              <span style={{ fontSize: '0.78rem', fontWeight: 600, color: '#f0f2f5' }}>Live Preview</span>
+              <span style={{ marginLeft: 'auto', fontSize: '0.68rem', color: '#6b7280' }}>
+                {component.code.trim().startsWith('<') ? 'HTML App' : 'React / TSX'}
+              </span>
+            </div>
+            <div style={{ flex: 1, minHeight: 0, position: 'relative' }}>
+              <LivePreview
+                code={component.code}
+                outputMode={component.code.trim().startsWith('<') ? 'html' : 'tsx'}
+                title={component.title}
+              />
+            </div>
+          </div>
+
+          {showCode && (
           <div style={{
             position: 'relative',
             background: '#0a0c10',
@@ -227,6 +273,7 @@ export default function CommunityDetailPage() {
               maxHeight: '500px',
             }}>{component.code}</pre>
           </div>
+          )}
 
           {component.comments.length > 0 && (
             <div style={{ marginTop: '32px' }}>

@@ -3,7 +3,8 @@
 import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Sparkles, Eye, EyeOff, Mail, Lock, ArrowRight, Github, Globe } from 'lucide-react'
+import { Eye, EyeOff, Mail, Lock, ArrowRight, Github, Globe } from 'lucide-react'
+import { Logo } from '@/components/ui/Logo'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -165,20 +166,8 @@ export default function LoginPage() {
             transform: mounted ? 'translateY(0)' : 'translateY(20px)',
             transition: 'all 0.6s cubic-bezier(0.16, 1, 0.3, 1)',
           }}>
-            <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', marginBottom: '40px', textDecoration: 'none', color: '#f0f2f5', fontWeight: 700, fontSize: '1.1rem' }}>
-              <div style={{
-                width: '36px',
-                height: '36px',
-                borderRadius: '12px',
-                background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow: '0 0 20px rgba(16,185,129,0.3)',
-              }}>
-                <Sparkles size={18} color="white" />
-              </div>
-              SimplyUI
+            <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', marginBottom: '40px', textDecoration: 'none' }}>
+              <Logo size="lg" />
             </Link>
 
             <div style={{

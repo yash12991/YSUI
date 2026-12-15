@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 
 interface LivePreviewProps {
   code: string;
@@ -339,16 +339,40 @@ const Tabs = ({ items = [], activeTab: controlled, onChange }) => {
 };
 `;
 
+/** Detect the root React component name from TSX/JSX code */
+function detectRootComponent(code: string): string {
+  const defaultFnMatch = code.match(/export\s+default\s+(?:async\s+)?function\s+([A-Z][A-Za-z0-9_]*)/);
+  if (defaultFnMatch) return defaultFnMatch[1];
+
+  const defaultIdentMatch = code.match(/export\s+default\s+([A-Z][A-Za-z0-9_]*)\s*;?/);
+  if (defaultIdentMatch) return defaultIdentMatch[1];
+
+  for (const candidate of ['GeneratedUI', 'App', 'Home', 'Page', 'Main', 'Dashboard']) {
+    const re = new RegExp(`(?:function|const|let|var|class)\\s+${candidate}\\b`);
+    if (re.test(code)) return candidate;
+  }
+
+  const anyComponentMatch = code.match(/(?:function|const)\s+([A-Z][A-Za-z0-9_]*)\s*(?:=|\()/);
+  if (anyComponentMatch) return anyComponentMatch[1];
+
+  return 'GeneratedUI';
+}
+
 /** Build TSX-mode iframe HTML (Babel transpiles the TSX code) */
-function buildIframeHTML(code: string): string {
+function buildIframeHTML(code: string, origin = ''): string {
+  const rootComponent = detectRootComponent(code);
   const transformedCode = code
-    .replace(/'use client';\s*/g, '')
-    .replace(/"use client";\s*/g, '')
+    .replace(/^\s*['"]use client['"];?\s*$/gm, '')
     // Strip ALL import statements — React & @/components/ui are provided by the iframe globals
-    .replace(/import\s+['"][^'"]+['"];?\s*/g, '')
-    .replace(/import\s+[\s\S]*?from\s+['"][^'"]+['"];?\s*/g, '')
-    // Strip export default — Babel in non-module script can't use it
-    .replace(/^export\s+default\s+/gm, '');
+    .replace(/^\s*import\s+['"][^'"]+['"];?\s*$/gm, '')
+    .replace(/^\s*import\s+(?:type\s+)?(?:[\w*{}\s,]+)\s+from\s+['"][^'"]+['"];?\s*$/gm, '')
+    // Strip export statements — Babel in non-module script can't use ES module exports
+    .replace(/^\s*export\s+default\s+(?=(?:function|class|const|let|var|async)\b)/gm, '')
+    .replace(/^\s*export\s+default\s+[A-Z][A-Za-z0-9_]*\s*;?\s*$/gm, '')
+    .replace(/^\s*export\s+\{[\s\S]*?\};?\s*$/gm, '')
+    .replace(/^\s*export\s+(?=(?:function|class|const|let|var|async|interface|type)\b)/gm, '');
+
+  const encodedSource = JSON.stringify(transformedCode);
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -359,23 +383,88 @@ function buildIframeHTML(code: string): string {
 </head>
 <body>
 <div id="root"></div>
-<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
-<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
-<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 <script>
-// Expose all React hooks + APIs as globals (generated code uses them without React. prefix)
-const {
-  useState, useEffect, useCallback, useRef, useMemo,
-  useReducer, useContext, useLayoutEffect, useId,
-  createContext, forwardRef, memo, Fragment,
-} = React;
-${COMPONENT_REGISTRY_JS}
+window.addEventListener('error', function(e) {
+  window.parent.postMessage({ type: 'PREVIEW_ERROR', message: e.message || 'Runtime error in preview' }, '*');
+});
+window.addEventListener('unhandledrejection', function(e) {
+  var msg = (e.reason && e.reason.message) ? e.reason.message : String(e.reason || 'Unhandled promise rejection');
+  window.parent.postMessage({ type: 'PREVIEW_ERROR', message: msg }, '*');
+});
 </script>
-<script type="text/babel" data-presets="react,typescript">
-${transformedCode}
+<script src="${origin}/vendor/react.production.min.js"></script>
+<script src="${origin}/vendor/react-dom.production.min.js"></script>
+<script src="${origin}/vendor/babel.min.js"></script>
+<script>
+(function() {
+  if (!window.React || !window.ReactDOM || !window.Babel) {
+    window.parent.postMessage({
+      type: 'PREVIEW_ERROR',
+      message: 'Failed to load React/Babel preview runtime.'
+    }, '*');
+    return;
+  }
 
-const root = ReactDOM.createRoot(document.getElementById('root'));
-root.render(React.createElement(GeneratedUI));
+  // Expose all React hooks + APIs as globals (generated code uses them without React. prefix)
+  const {
+    useState, useEffect, useCallback, useRef, useMemo,
+    useReducer, useContext, useLayoutEffect, useId,
+    createContext, forwardRef, memo, Fragment,
+  } = React;
+  ${COMPONENT_REGISTRY_JS}
+
+  try {
+    const source = ${encodedSource};
+    const compiled = Babel.transform(source, {
+      presets: [['react', { runtime: 'classic' }], 'typescript'],
+      filename: 'preview.tsx'
+    }).code;
+
+    const renderFn = new Function(
+      'React', 'ReactDOM', 'useState', 'useEffect', 'useCallback', 'useRef', 'useMemo',
+      'useReducer', 'useContext', 'useLayoutEffect', 'useId', 'createContext', 'forwardRef', 'memo', 'Fragment',
+      'Button', 'Card', 'Input', 'Badge', 'Stat', 'Alert', 'Progress', 'Toggle', 'Divider', 'Avatar', 'Chart', 'Select', 'Tabs', 'Modal', 'Table', 'Navbar', 'Sidebar',
+      compiled + '\\nreturn typeof ${rootComponent} !== "undefined" ? ${rootComponent} : null;'
+    );
+
+    const RootComponent = renderFn(
+      React, ReactDOM, useState, useEffect, useCallback, useRef, useMemo,
+      useReducer, useContext, useLayoutEffect, useId, createContext, forwardRef, memo, Fragment,
+      Button, Card, Input, Badge, Stat, Alert, Progress, Toggle, Divider, Avatar, Chart, Select, Tabs, Modal, Table, Navbar, Sidebar
+    );
+
+    if (!RootComponent) {
+      throw new Error('Could not find root component "${rootComponent}" to render.');
+    }
+
+    class PreviewErrorBoundary extends React.Component {
+      constructor(props) {
+        super(props);
+        this.state = { hasError: false };
+      }
+      static getDerivedStateFromError() {
+        return { hasError: true };
+      }
+      componentDidCatch(error) {
+        window.parent.postMessage({
+          type: 'PREVIEW_ERROR',
+          message: error && error.message ? error.message : String(error)
+        }, '*');
+      }
+      render() {
+        return this.state.hasError ? null : this.props.children;
+      }
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(React.createElement(PreviewErrorBoundary, null, React.createElement(RootComponent)));
+  } catch (err) {
+    window.parent.postMessage({
+      type: 'PREVIEW_ERROR',
+      message: err && err.message ? err.message : String(err)
+    }, '*');
+  }
+})();
 </script>
 </body>
 </html>`;
@@ -395,49 +484,44 @@ const LivePreview: React.FC<LivePreviewProps> = ({ code, outputMode = 'tsx', tit
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
 
-  // Render iframe content — blob URL for tsx/html, /preview for nextjs
-  useEffect(() => {
-    const iframe = iframeRef.current;
-    if (!iframe || !code) return;
-
-    // Store cleanup timeout so we can cancel it
-    let mounted = true;
-
+  const handleRefresh = useCallback(() => {
+    setError(null);
     if (outputMode === 'nextjs') {
-      const timer = setTimeout(() => {
-        if (mounted && iframeRef.current?.contentWindow) {
-          iframeRef.current.contentWindow.location.reload();
-        }
-      }, 1500);
-      return () => {
-        mounted = false;
-        clearTimeout(timer);
-      };
+      iframeRef.current?.contentWindow?.location.reload();
+      return;
     }
+    setLoading(true);
+    setRefreshKey((k) => k + 1);
+  }, [outputMode]);
 
-    const html = outputMode === 'html' ? buildDirectHTML(code) : buildIframeHTML(code);
-    const blob = new Blob([html], { type: 'text/html' });
-    const url = URL.createObjectURL(blob);
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
 
-    iframe.onload = () => {
-      URL.revokeObjectURL(url);
-    };
+  const iframeHtml = useMemo(() => {
+    if (!code || outputMode === 'nextjs') return '';
+    return outputMode === 'html' ? buildDirectHTML(code) : buildIframeHTML(code, origin);
+  }, [code, outputMode, origin]);
 
-    iframe.src = url;
+  // Reload /preview iframe when in nextjs mode
+  useEffect(() => {
+    if (outputMode !== 'nextjs' || !code) return;
+    let mounted = true;
+    const timer = setTimeout(() => {
+      if (mounted && iframeRef.current?.contentWindow) {
+        iframeRef.current.contentWindow.location.reload();
+      }
+    }, 1500);
     return () => {
       mounted = false;
-      URL.revokeObjectURL(url);
+      clearTimeout(timer);
     };
   }, [code, outputMode]);
 
-  // Manage loading/error state via callbacks on the iframe and postMessage
+  // Listen for runtime/compile errors posted from inside the preview iframe
   useEffect(() => {
-    const iframe = iframeRef.current;
-    if (!iframe || !code) return;
-    if (outputMode === 'nextjs') return;
+    if (!code || outputMode === 'nextjs') return;
 
-    // Defer setState to avoid cascading render warning — React 19
     const timer = setTimeout(() => {
       setLoading(true);
       setError(null);
@@ -451,28 +535,24 @@ const LivePreview: React.FC<LivePreviewProps> = ({ code, outputMode = 'tsx', tit
     };
     window.addEventListener('message', handleMessage);
 
-    iframe.onload = () => {
-      setLoading(false);
-    };
-
     return () => {
       clearTimeout(timer);
       window.removeEventListener('message', handleMessage);
     };
-  }, [code, outputMode]);
+  }, [iframeHtml, code, outputMode]);
 
   const handleOpenTab = useCallback(() => {
     if (outputMode === 'nextjs') {
       window.open('/preview', '_blank');
       return;
     }
-    const html = outputMode === 'html' ? buildDirectHTML(code) : buildIframeHTML(code);
+    const html = outputMode === 'html' ? buildDirectHTML(code) : buildIframeHTML(code, origin);
     const blob = new Blob([html], { type: 'text/html' });
     window.open(URL.createObjectURL(blob), '_blank');
-  }, [code, outputMode]);
+  }, [code, outputMode, origin]);
 
   const handleDownload = useCallback(() => {
-    const html = outputMode === 'html' ? buildDirectHTML(code) : buildIframeHTML(code);
+    const html = outputMode === 'html' ? buildDirectHTML(code) : buildIframeHTML(code, origin);
     const blob = new Blob([html], { type: 'text/html' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -480,25 +560,28 @@ const LivePreview: React.FC<LivePreviewProps> = ({ code, outputMode = 'tsx', tit
     a.download = `${(title || 'app').toLowerCase().replace(/\s+/g, '-')}.html`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }, [code, outputMode, title]);
+  }, [code, outputMode, title, origin]);
 
   if (outputMode === 'nextjs') {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%', minHeight: 300 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%', minHeight: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 10px', borderBottom: '1px solid rgba(255,255,255,0.05)', flexShrink: 0, background: 'rgba(0,0,0,0.2)' }}>
           <span style={{ fontSize: '0.62rem', color: '#10b981', background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.2)', borderRadius: 5, padding: '2px 7px', fontWeight: 700, letterSpacing: '0.06em' }}>⚙ NEXT.JS</span>
           <div style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>
+            <button onClick={handleRefresh} style={{ padding: '3px 10px', borderRadius: 6, border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.04)', color: '#8b99a6', cursor: 'pointer', fontSize: '0.7rem', fontFamily: 'inherit' }} title="Refresh preview">
+              ↻ Refresh
+            </button>
             <button onClick={() => window.open('/preview', '_blank')} style={{ padding: '3px 10px', borderRadius: 6, border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.04)', color: '#8b99a6', cursor: 'pointer', fontSize: '0.7rem', fontFamily: 'inherit' }}>
               ↗ Open
             </button>
           </div>
         </div>
-        <div style={{ flex: 1, position: 'relative', minHeight: 0 }}>
+        <div style={{ flex: 1, position: 'relative', minHeight: 0, overflow: 'hidden' }}>
           <iframe
             ref={iframeRef}
             src="/preview"
             title="Next.js Live Preview"
-            style={{ width: '100%', height: '100%', border: 'none', display: 'block', minHeight: 300 }}
+            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 'none', display: 'block' }}
           />
         </div>
       </div>
@@ -506,13 +589,16 @@ const LivePreview: React.FC<LivePreviewProps> = ({ code, outputMode = 'tsx', tit
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%', minHeight: 300 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%', minHeight: 0 }}>
       {/* Toolbar */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 10px', borderBottom: '1px solid rgba(255,255,255,0.05)', flexShrink: 0, background: 'rgba(0,0,0,0.2)' }}>
         {outputMode === 'html' && (
           <span style={{ fontSize: '0.62rem', color: '#10b981', background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.2)', borderRadius: 5, padding: '2px 7px', fontWeight: 700, letterSpacing: '0.06em', marginRight: 'auto' }}>⚡ FULL APP</span>
         )}
         <div style={{ marginLeft: outputMode !== 'html' ? 'auto' : 0, display: 'flex', gap: 6 }}>
+          <button onClick={handleRefresh} style={{ padding: '3px 10px', borderRadius: 6, border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.04)', color: '#8b99a6', cursor: 'pointer', fontSize: '0.7rem', fontFamily: 'inherit' }} title="Refresh preview">
+            ↻ Refresh
+          </button>
           <button onClick={handleOpenTab} style={{ padding: '3px 10px', borderRadius: 6, border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.04)', color: '#8b99a6', cursor: 'pointer', fontSize: '0.7rem', fontFamily: 'inherit' }} title="Open in new tab">
             ↗ Open
           </button>
@@ -525,7 +611,7 @@ const LivePreview: React.FC<LivePreviewProps> = ({ code, outputMode = 'tsx', tit
       </div>
 
       {/* Preview area */}
-      <div style={{ position: 'relative', flex: 1, minHeight: 0 }}>
+      <div style={{ position: 'relative', flex: 1, minHeight: 0, overflow: 'hidden' }}>
         {loading && (
           <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#09090b', zIndex: 10, gap: 10, fontSize: '0.82rem', color: '#6b7280' }}>
             <span style={{ animation: 'spin 1s linear infinite', display: 'inline-block', fontSize: '1rem' }}>⟳</span>
@@ -544,10 +630,13 @@ const LivePreview: React.FC<LivePreviewProps> = ({ code, outputMode = 'tsx', tit
           </div>
         )}
         <iframe
+          key={refreshKey}
           ref={iframeRef}
           title="Live Preview"
+          srcDoc={iframeHtml}
+          onLoad={() => setLoading(false)}
           sandbox="allow-scripts allow-same-origin allow-forms"
-          style={{ width: '100%', height: '100%', border: 'none', display: 'block', minHeight: 300, opacity: loading || error ? 0 : 1, transition: 'opacity 300ms ease' }}
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 'none', display: 'block', opacity: loading || error ? 0 : 1, transition: 'opacity 300ms ease' }}
         />
       </div>
     </div>
