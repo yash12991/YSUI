@@ -8,6 +8,7 @@ import {
   Clock, Loader2, Search, Sparkles, Layers, FolderGit2, X
 } from 'lucide-react'
 import { Logo } from '@/components/ui/Logo'
+import { safeGetUser, safeClearUser } from '@/lib/storage'
 
 type SavedProject = {
   id: string
@@ -36,19 +37,13 @@ export default function DashboardPage() {
   useEffect(() => { setMounted(true) }, [])
 
   useEffect(() => {
-    const stored = window.localStorage.getItem('simplyui:user')
-    if (!stored) {
+    const u = safeGetUser()
+    if (!u) {
       router.push('/login')
       return
     }
-    try {
-      const u = JSON.parse(stored)
-      setUser(u)
-      fetchProjects(u.id)
-    } catch {
-      window.localStorage.removeItem('simplyui:user')
-      router.push('/login')
-    }
+    setUser(u)
+    fetchProjects(u.id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -108,7 +103,7 @@ export default function DashboardPage() {
   }, [user])
 
   function handleLogout() {
-    window.localStorage.removeItem('simplyui:user')
+    safeClearUser()
     router.push('/')
   }
 

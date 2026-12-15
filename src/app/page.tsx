@@ -8,18 +8,17 @@ import {
   ArrowRight, Code2, Eye, Download, Layers, Rocket
 } from 'lucide-react'
 import { Logo } from '@/components/ui/Logo'
+import { safeGetUser, StoredUser } from '@/lib/storage'
 
 export default function LandingPage() {
   const router = useRouter()
   const [mounted, setMounted] = useState(false)
-  const [user, setUser] = useState<{ id: string; email: string; name?: string } | null>(null)
+  const [user, setUser] = useState<StoredUser | null>(null)
 
   useEffect(() => {
     setMounted(true)
-    const stored = window.localStorage.getItem('simplyui:user')
-    if (stored) {
-      try { setUser(JSON.parse(stored)) } catch { /* ignore */ }
-    }
+    const u = safeGetUser()
+    if (u) setUser(u)
   }, [])
 
   const features = [

@@ -16,6 +16,7 @@ import {
   Trash2, LogOut, Save, Download, ArrowLeft
 } from 'lucide-react'
 import { Logo } from '@/components/ui/Logo'
+import { safeGetUser, safeClearUser } from '@/lib/storage'
 
 type ViewTab = 'split' | 'code' | 'preview'
 type AuthUser = { id: string; email: string; name?: string | null }
@@ -75,19 +76,13 @@ export default function WorkspacePage() {
   const versionCounterRef = useRef(0)
 
   useEffect(() => {
-    const stored = window.localStorage.getItem('simplyui:user')
-    if (!stored) {
+    const u = safeGetUser()
+    if (!u) {
       router.push('/login')
       return
     }
-    try {
-      const u = JSON.parse(stored)
-      setUser(u)
-      loadProject(u)
-    } catch {
-      window.localStorage.removeItem('simplyui:user')
-      router.push('/login')
-    }
+    setUser(u)
+    loadProject(u)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId])
 
@@ -379,7 +374,7 @@ export default function WorkspacePage() {
   const hasOutput = !!(currentCode || currentHtml)
 
   function handleLogout() {
-    window.localStorage.removeItem('simplyui:user')
+    safeClearUser()
     router.push('/')
   }
 

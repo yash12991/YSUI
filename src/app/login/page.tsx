@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Eye, EyeOff, Mail, Lock, ArrowRight, Github, Globe } from 'lucide-react'
 import { Logo } from '@/components/ui/Logo'
+import { safeSetUser } from '@/lib/storage'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -101,7 +102,7 @@ export default function LoginPage() {
       const data = await response.json()
       if (!response.ok) throw new Error(data.error || 'Login failed')
 
-      window.localStorage.setItem('simplyui:user', JSON.stringify(data.user))
+      safeSetUser(data.user)
       router.push('/dashboard')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed')

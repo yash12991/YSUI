@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Eye, EyeOff, Mail, Lock, User, ArrowRight, Github, Globe, Check, X } from 'lucide-react'
 import { Logo } from '@/components/ui/Logo'
+import { safeSetUser } from '@/lib/storage'
 
 export default function SignupPage() {
   const router = useRouter()
@@ -110,7 +111,7 @@ export default function SignupPage() {
       const data = await response.json()
       if (!response.ok) throw new Error(data.error || 'Signup failed')
 
-      window.localStorage.setItem('simplyui:user', JSON.stringify(data.user))
+      safeSetUser(data.user)
       router.push('/dashboard')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Signup failed')
