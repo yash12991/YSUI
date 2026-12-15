@@ -3,7 +3,9 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
-import { Sparkles, Heart, ArrowLeft, MessageCircle, Code2, Copy, Check, Clock, User, Eye } from 'lucide-react'
+import { Sparkles, Heart, ArrowLeft, MessageCircle, Code2, Copy, Check, Clock, User, Eye, ChevronDown, Loader2, Wand2 } from 'lucide-react'
+import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
+import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism'
 import LivePreview from '@/components/preview/LivePreview'
 
 interface ComponentDetail {
@@ -28,6 +30,10 @@ export default function CommunityDetailPage() {
   const [copied, setCopied] = useState(false)
   const [liked, setLiked] = useState(false)
   const [showCode, setShowCode] = useState(false)
+  const [showComponents, setShowComponents] = useState(false)
+  const [generatedPrompt, setGeneratedPrompt] = useState<string | null>(null)
+  const [promptLoading, setPromptLoading] = useState(false)
+  const [promptCopied, setPromptCopied] = useState(false)
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => { setMounted(true) }, [])
@@ -64,6 +70,39 @@ export default function CommunityDetailPage() {
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch {}
+  }
+
+  const handleGeneratePrompt = async () => {
+    if (!component || promptLoading) return
+    setPromptLoading(true)
+    try {
+      const res = await fetch(`/api/community/${component.id}/prompt`, { method: 'POST' })
+      const data = await res.json()
+      if (data.success && data.prompt) {
+        setGeneratedPrompt(data.prompt)
+      }
+    } catch {} finally {
+      setPromptLoading(false)
+    }
+  }
+
+  const handleCopyPrompt = async () => {
+    if (!generatedPrompt) return
+    try {
+      await navigator.clipboard.writeText(generatedPrompt)
+      setPromptCopied(true)
+      setTimeout(() => setPromptCopied(false), 2000)
+    } catch {}
+  }
+
+  const cleanDescription = (text: string | null) => {
+    if (!text) return null
+    const stripped = text
+      .replace(/```[\s\S]*?```/g, '')
+      .replace(/`[^`]*`/g, '')
+      .replace(/#+\s*/g, '')
+      .trim()
+    return stripped || null
   }
 
   if (loading) {
@@ -156,29 +195,43 @@ export default function CommunityDetailPage() {
                 WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
                 backgroundClip: 'text',
               }}>{component.title}</h1>
-              {component.description && (
-                <p style={{ color: '#8b96a5', fontSize: '0.88rem', lineHeight: 1.6, margin: '8px 0 0', maxWidth: '500px' }}>
-                  {component.description}
+              {cleanDescription(component.description) && (
+                <p style={{
+                  color: '#8b96a5', fontSize: '0.88rem', lineHeight: 1.6, margin: '8px 0 0', maxWidth: '560px',
+                  display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden',
+                }}>
+                  {cleanDescription(component.description)}
                 </p>
               )}
             </div>
 
-            <div style={{ display: 'flex', gap: '8px' }}>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
               <button onClick={handleLike} style={{
                 display: 'flex', alignItems: 'center', gap: '6px',
-                padding: '8px 16px', border: '1px solid rgba(255,255,255,0.06)',
-                borderRadius: '10px', background: liked ? 'rgba(239,68,68,0.1)' : 'transparent',
-                color: liked ? '#fca5a5' : '#6b7280', cursor: 'pointer',
+                padding: '8px 14px', border: '1px solid rgba(255,255,255,0.08)',
+                borderRadius: '10px', background: liked ? 'rgba(239,68,68,0.1)' : 'rgba(255,255,255,0.02)',
+                color: liked ? '#fca5a5' : '#94a3b8', cursor: 'pointer',
                 fontSize: '0.8rem', fontWeight: 600, fontFamily: "'Inter', system-ui, sans-serif",
                 transition: 'all 0.2s',
               }}>
                 <Heart size={14} fill={liked ? '#fca5a5' : 'none'} /> {component.likes}
               </button>
+              <button onClick={handleGeneratePrompt} disabled={promptLoading} style={{
+                display: 'flex', alignItems: 'center', gap: '6px',
+                padding: '8px 14px', border: '1px solid rgba(99,102,241,0.3)',
+                borderRadius: '10px', background: 'rgba(99,102,241,0.1)',
+                color: '#a5b4fc', cursor: promptLoading ? 'wait' : 'pointer',
+                fontSize: '0.8rem', fontWeight: 600, fontFamily: "'Inter', system-ui, sans-serif",
+                transition: 'all 0.2s',
+              }}>
+                {promptLoading ? <Loader2 size={14} style={{ animation: 'spin 0.8s linear infinite' }} /> : <Wand2 size={14} />}
+                {promptLoading ? 'Generating...' : 'Generate Prompt'}
+              </button>
               <button onClick={() => setShowCode((v) => !v)} style={{
                 display: 'flex', alignItems: 'center', gap: '6px',
-                padding: '8px 16px', border: '1px solid rgba(255,255,255,0.06)',
-                borderRadius: '10px', background: showCode ? 'rgba(16,185,129,0.1)' : 'transparent',
-                color: showCode ? '#34d399' : '#6b7280', cursor: 'pointer',
+                padding: '8px 14px', border: '1px solid rgba(255,255,255,0.08)',
+                borderRadius: '10px', background: showCode ? 'rgba(16,185,129,0.12)' : 'rgba(255,255,255,0.02)',
+                color: showCode ? '#34d399' : '#94a3b8', cursor: 'pointer',
                 fontSize: '0.8rem', fontWeight: 600, fontFamily: "'Inter', system-ui, sans-serif",
                 transition: 'all 0.2s',
               }}>
@@ -186,9 +239,9 @@ export default function CommunityDetailPage() {
               </button>
               <button onClick={handleCopy} style={{
                 display: 'flex', alignItems: 'center', gap: '6px',
-                padding: '8px 16px', border: '1px solid rgba(255,255,255,0.06)',
-                borderRadius: '10px', background: copied ? 'rgba(16,185,129,0.1)' : 'transparent',
-                color: copied ? '#34d399' : '#6b7280', cursor: 'pointer',
+                padding: '8px 14px', border: '1px solid rgba(255,255,255,0.08)',
+                borderRadius: '10px', background: copied ? 'rgba(16,185,129,0.1)' : 'rgba(255,255,255,0.02)',
+                color: copied ? '#34d399' : '#94a3b8', cursor: 'pointer',
                 fontSize: '0.8rem', fontWeight: 600, fontFamily: "'Inter', system-ui, sans-serif",
                 transition: 'all 0.2s',
               }}>
@@ -199,7 +252,7 @@ export default function CommunityDetailPage() {
 
           <div style={{
             display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '20px',
-            fontSize: '0.75rem', color: '#4a5568',
+            fontSize: '0.76rem', color: '#64748b', flexWrap: 'wrap', position: 'relative',
           }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
               <User size={13} /> {component.userName || 'Anonymous'}
@@ -207,10 +260,71 @@ export default function CommunityDetailPage() {
             <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
               <Clock size={13} /> {new Date(component.createdAt).toLocaleDateString()}
             </span>
-            <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <Code2 size={13} /> {component.componentList.join(', ')}
-            </span>
+            {component.componentList.length > 0 && (
+              <div style={{ position: 'relative' }}>
+                <button
+                  onClick={() => setShowComponents((v) => !v)}
+                  style={{
+                    display: 'inline-flex', alignItems: 'center', gap: '5px',
+                    padding: '4px 10px', borderRadius: '8px',
+                    border: '1px solid rgba(255,255,255,0.08)',
+                    background: 'rgba(255,255,255,0.03)', color: '#cbd5e1',
+                    fontSize: '0.74rem', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit',
+                  }}
+                >
+                  <Code2 size={12} /> Components ({component.componentList.length})
+                  <ChevronDown size={12} style={{ transform: showComponents ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s' }} />
+                </button>
+                {showComponents && (
+                  <div style={{
+                    position: 'absolute', top: 'calc(100% + 6px)', left: 0, zIndex: 30,
+                    minWidth: '240px', maxWidth: '320px', padding: '10px',
+                    borderRadius: '12px', background: '#111318',
+                    border: '1px solid rgba(255,255,255,0.1)',
+                    boxShadow: '0 16px 40px rgba(0,0,0,0.5)',
+                    display: 'flex', flexWrap: 'wrap', gap: '6px',
+                  }}>
+                    {component.componentList.map((name, idx) => (
+                      <span key={idx} style={{
+                        fontSize: '0.7rem', fontWeight: 600, color: '#cbd5e1',
+                        background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.07)',
+                        padding: '3px 8px', borderRadius: '6px',
+                      }}>
+                        {name}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
+
+          {generatedPrompt && (
+            <div style={{
+              marginBottom: '20px',
+              padding: '16px 18px',
+              borderRadius: '14px',
+              background: 'rgba(99,102,241,0.07)',
+              border: '1px solid rgba(99,102,241,0.22)',
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px', gap: '10px' }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.76rem', fontWeight: 700, color: '#a5b4fc', letterSpacing: '0.02em' }}>
+                  <Wand2 size={13} /> Reusable AI Prompt
+                </span>
+                <button onClick={handleCopyPrompt} style={{
+                  display: 'inline-flex', alignItems: 'center', gap: '5px',
+                  padding: '4px 10px', borderRadius: '7px',
+                  border: '1px solid rgba(99,102,241,0.3)', background: 'rgba(99,102,241,0.12)',
+                  color: '#c7d2fe', fontSize: '0.72rem', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit',
+                }}>
+                  {promptCopied ? <><Check size={12} /> Copied Prompt</> : <><Copy size={12} /> Copy Prompt</>}
+                </button>
+              </div>
+              <p style={{ margin: 0, fontSize: '0.84rem', lineHeight: 1.6, color: '#e2e8f0' }}>
+                {generatedPrompt}
+              </p>
+            </div>
+          )}
 
           {/* Live Preview */}
           <div style={{
@@ -262,16 +376,26 @@ export default function CommunityDetailPage() {
               <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#475569' }} />
               <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#475569' }} />
               <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#475569' }} />
-              <span style={{ marginLeft: 'auto', fontSize: '0.68rem', color: '#4a5568', fontFamily: "'JetBrains Mono', monospace" }}>
-                GeneratedUI.tsx
+              <span style={{ marginLeft: 'auto', fontSize: '0.68rem', color: '#64748b', fontFamily: "'JetBrains Mono', monospace" }}>
+                {component.code.trim().startsWith('<') ? 'index.html' : 'GeneratedUI.tsx'}
               </span>
             </div>
-            <pre style={{
-              margin: 0, padding: '20px', overflow: 'auto',
-              fontSize: '0.78rem', lineHeight: 1.6,
-              color: '#d1d5db', fontFamily: "'JetBrains Mono', monospace",
-              maxHeight: '500px',
-            }}>{component.code}</pre>
+            <div style={{ maxHeight: '520px', overflow: 'auto' }}>
+              <SyntaxHighlighter
+                language={component.code.trim().startsWith('<') ? 'html' : 'tsx'}
+                style={vscDarkPlus}
+                showLineNumbers
+                customStyle={{
+                  margin: 0,
+                  padding: '18px 16px',
+                  background: '#0a0c10',
+                  fontSize: '0.78rem',
+                  lineHeight: 1.6,
+                }}
+              >
+                {component.code}
+              </SyntaxHighlighter>
+            </div>
           </div>
           )}
 

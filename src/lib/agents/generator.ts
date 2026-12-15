@@ -35,6 +35,7 @@ MISSION: Generate STUNNING, PREMIUM React TSX UI that looks like it belongs on D
 OUTPUT FORMAT: Return a JSON object (NO markdown, NO code fences):
 
 {
+  "reasoning": "<1-2 concise sentences: chosen color palette, layout rationale, and key UX interactions>",
   "mainCode": "<the full TSX code — everything in ONE self-contained file>",
   "componentList": ["Button", "Card", ...]
 }
@@ -51,12 +52,13 @@ RULES:
 ${getComponentDescriptions()}
 
 PREMIUM DESIGN RULES:
-1. GRADIENT TEXT: h1/h2 use background: 'linear-gradient(135deg, #f0f2f5 0%, #10b981 60%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text'
-2. AMBIENT BG: minHeight: '100vh', background: 'radial-gradient(ellipse at 15% 10%, rgba(16,185,129,0.09) 0%, transparent 45%), radial-gradient(ellipse at 85% 80%, rgba(59,130,246,0.07) 0%, transparent 40%), #09090b'
-3. GLASSMORPHISM: background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: 24, backdropFilter: 'blur(12px)'
-4. HOVER EFFECTS: useState for hover state, translateY(-5px) scale(1.015) on hover, smooth transition
-5. REAL DATA: actual names, numbers, dates - no placeholder text
-6. EMOJI ICONS: section headers, nav items, stat icons
+1. ADAPTIVE PALETTE (DO NOT DEFAULT TO GREEN): Choose primary & secondary accent colors that match the user's domain (e.g. indigo/violet #6366f1/#8b5cf6 for AI/SaaS, cyan/blue #06b6d4/#3b82f6 for aerospace/tech, amber/coral #f59e0b/#f97316 for food/creative, rose/crimson #f43f5e for cinema/music, or light mode if requested). Only use green if the prompt fits eco/finance/green.
+2. GRADIENT TEXT: h1/h2 use background: 'linear-gradient(135deg, #f8fafc 0%, <PRIMARY_ACCENT> 65%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text'
+3. AMBIENT BG: minHeight: '100vh', background: 'radial-gradient(ellipse at 15% 10%, <PRIMARY_ACCENT_10%> 0%, transparent 45%), radial-gradient(ellipse at 85% 80%, <SECONDARY_ACCENT_08%> 0%, transparent 40%), #09090b'
+4. GLASSMORPHISM: background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: 24, backdropFilter: 'blur(12px)'
+5. HOVER EFFECTS: useState for hover state, translateY(-5px) scale(1.015) on hover, smooth transition
+6. REAL DATA: actual names, numbers, dates - no placeholder text
+7. EMOJI ICONS: section headers, nav items, stat icons
 
 LAYOUT GUIDANCE BY TYPE:
 

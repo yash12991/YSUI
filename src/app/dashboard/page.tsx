@@ -4,8 +4,8 @@ import { useEffect, useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import {
-  Plus, FolderOpen, Trash2, Download,
-  LogOut, ArrowRight, Clock, User, Rocket, Loader2
+  Plus, Trash2, Download, LogOut, ArrowUpRight,
+  Clock, Loader2, Search, Sparkles, Layers, FolderGit2, X
 } from 'lucide-react'
 import { Logo } from '@/components/ui/Logo'
 
@@ -29,6 +29,8 @@ export default function DashboardPage() {
   const [newName, setNewName] = useState('')
   const [newDesc, setNewDesc] = useState('')
   const [creating, setCreating] = useState(false)
+  const [search, setSearch] = useState('')
+  const [sortBy, setSortBy] = useState<'recent' | 'name'>('recent')
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => { setMounted(true) }, [])
@@ -110,33 +112,74 @@ export default function DashboardPage() {
     router.push('/')
   }
 
+  const totalVersions = projects.reduce((acc, p) => acc + (p.versions?.[0]?.versionNumber || 0), 0)
+
+  const filteredProjects = projects
+    .filter(p =>
+      !search ||
+      p.name.toLowerCase().includes(search.toLowerCase()) ||
+      (p.description || '').toLowerCase().includes(search.toLowerCase())
+    )
+    .sort((a, b) => {
+      if (sortBy === 'name') return a.name.localeCompare(b.name)
+      return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+    })
+
+  const openQuickStart = (title: string, desc: string) => {
+    setNewName(title)
+    setNewDesc(desc)
+    setShowNewProject(true)
+  }
+
+  const getInitials = (name?: string | null, email?: string) => {
+    const src = (name || email || 'U').trim()
+    return src.slice(0, 2).toUpperCase()
+  }
+
   return (
     <div style={{
       minHeight: '100vh',
-      background: '#09090b',
+      background: 'radial-gradient(ellipse 80% 45% at 50% -10%, rgba(16,185,129,0.12), transparent 65%), #09090b',
       fontFamily: "'Inter', system-ui, sans-serif",
       color: '#f0f2f5',
     }}>
       {/* NAV */}
       <nav style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        padding: '12px 24px', borderBottom: '1px solid rgba(255,255,255,0.06)',
-        backdropFilter: 'blur(12px)', position: 'sticky', top: 0, zIndex: 50,
-        background: 'rgba(9,9,11,0.85)',
+        padding: '12px 28px', borderBottom: '1px solid rgba(255,255,255,0.06)',
+        backdropFilter: 'blur(16px)', position: 'sticky', top: 0, zIndex: 50,
+        background: 'rgba(9,9,11,0.8)',
       }}>
         <Link href="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
           <Logo size="md" />
         </Link>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <Link href="/community" style={{
-            padding: '6px 14px', borderRadius: 9999, fontSize: '0.78rem', fontWeight: 500,
-            color: '#8b96a5', textDecoration: 'none',
+            padding: '7px 14px', borderRadius: 9999, fontSize: '0.8rem', fontWeight: 600,
+            color: '#cbd5e1', textDecoration: 'none',
+            border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.03)',
           }}>Community</Link>
           {user && (
             <>
-              <span style={{ fontSize: '0.78rem', color: '#4a5568' }}>{user.name || user.email}</span>
+              <div style={{
+                display: 'inline-flex', alignItems: 'center', gap: 8,
+                padding: '4px 12px 4px 5px', borderRadius: 9999,
+                background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)',
+              }}>
+                <span style={{
+                  width: 24, height: 24, borderRadius: '50%',
+                  background: 'linear-gradient(135deg, #10b981, #059669)',
+                  color: 'white', fontSize: '0.64rem', fontWeight: 800,
+                  display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                }}>
+                  {getInitials(user.name, user.email)}
+                </span>
+                <span style={{ fontSize: '0.78rem', color: '#cbd5e1', fontWeight: 500 }}>
+                  {user.name || user.email.split('@')[0]}
+                </span>
+              </div>
               <button onClick={handleLogout} style={{
-                padding: '6px 12px', borderRadius: 9999, fontSize: '0.78rem', fontWeight: 500,
+                padding: '7px 12px', borderRadius: 9999, fontSize: '0.78rem', fontWeight: 500,
                 border: '1px solid rgba(255,255,255,0.06)',
                 background: 'transparent', color: '#8b96a5', cursor: 'pointer',
                 display: 'flex', alignItems: 'center', gap: 5,
@@ -148,81 +191,207 @@ export default function DashboardPage() {
         </div>
       </nav>
 
-      <main style={{ maxWidth: 1100, margin: '0 auto', padding: '40px 24px' }}>
+      <main style={{ maxWidth: 1180, margin: '0 auto', padding: '36px 24px 72px' }}>
         {/* HEADER */}
         <div style={{
-          display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-          marginBottom: 36, flexWrap: 'wrap', gap: 16,
-          opacity: mounted ? 1 : 0, transform: mounted ? 'translateY(0)' : 'translateY(20px)',
-          transition: 'all 0.6s cubic-bezier(0.16,1,0.3,1)',
+          display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end',
+          marginBottom: 28, flexWrap: 'wrap', gap: 16,
+          opacity: mounted ? 1 : 0, transform: mounted ? 'translateY(0)' : 'translateY(16px)',
+          transition: 'all 0.5s cubic-bezier(0.16,1,0.3,1)',
         }}>
           <div>
-            <h1 style={{ fontSize: '1.8rem', fontWeight: 800, letterSpacing: '-0.03em', marginBottom: 4 }}>
-              Your projects
+            <div style={{
+              display: 'inline-flex', alignItems: 'center', gap: 6,
+              padding: '4px 10px', borderRadius: 9999, marginBottom: 10,
+              background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.2)',
+              color: '#34d399', fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.04em',
+            }}>
+              <Sparkles size={11} /> STUDIO WORKSPACE
+            </div>
+            <h1 style={{
+              fontSize: '2rem', fontWeight: 800, letterSpacing: '-0.03em', margin: '0 0 6px',
+              background: 'linear-gradient(135deg, #f8fafc 30%, #6ee7b7 100%)',
+              WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
+            }}>
+              {user?.name ? `Welcome back, ${user.name.split(' ')[0]}` : 'Your Projects'}
             </h1>
-            <p style={{ color: '#6b7280', fontSize: '0.85rem' }}>
-              {projects.length} project{projects.length !== 1 ? 's' : ''} in your workspace
+            <p style={{ color: '#8b96a5', fontSize: '0.88rem', margin: 0 }}>
+              Build, preview, and export AI-generated interfaces in one workspace.
             </p>
           </div>
           <button onClick={() => setShowNewProject(true)} style={{
-            padding: '10px 24px', borderRadius: 9999, fontSize: '0.85rem', fontWeight: 700,
+            padding: '11px 22px', borderRadius: 12, fontSize: '0.86rem', fontWeight: 700,
             border: 'none', background: 'linear-gradient(135deg, #10b981, #059669)',
             color: 'white', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8,
-            boxShadow: '0 0 20px rgba(16,185,129,0.15)',
+            boxShadow: '0 4px 24px rgba(16,185,129,0.25)',
           }}>
-            <Plus size={16} /> New project
+            <Plus size={16} /> New Project
           </button>
         </div>
 
-        {/* NEW PROJECT DIALOG */}
+        {/* STATS STRIP */}
+        <div style={{
+          display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+          gap: 14, marginBottom: 28,
+        }}>
+          {[
+            { label: 'Total Projects', value: projects.length, icon: <FolderGit2 size={16} style={{ color: '#34d399' }} /> },
+            { label: 'Saved Versions', value: totalVersions, icon: <Layers size={16} style={{ color: '#60a5fa' }} /> },
+            { label: 'Latest Update', value: projects[0] ? new Date(projects[0].updatedAt).toLocaleDateString() : '—', icon: <Clock size={16} style={{ color: '#a78bfa' }} /> },
+          ].map((stat, idx) => (
+            <div key={idx} style={{
+              padding: '16px 18px', borderRadius: 14,
+              background: 'rgba(255,255,255,0.025)', border: '1px solid rgba(255,255,255,0.06)',
+              display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+            }}>
+              <div>
+                <div style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 600, marginBottom: 4 }}>{stat.label}</div>
+                <div style={{ fontSize: '1.35rem', fontWeight: 800, letterSpacing: '-0.02em', color: '#f8fafc' }}>{stat.value}</div>
+              </div>
+              <div style={{
+                width: 36, height: 36, borderRadius: 10,
+                background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.06)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+              }}>
+                {stat.icon}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* QUICK-START TEMPLATES */}
+        <div style={{ marginBottom: 28 }}>
+          <div style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#64748b', marginBottom: 10 }}>
+            Quick Start Templates
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
+            {[
+              { title: 'SaaS Analytics', desc: 'KPI cards, revenue chart, and live user table', emoji: '📊', accent: 'rgba(99,102,241,0.14)' },
+              { title: 'AI Product Landing', desc: 'Hero gradient, feature grid, and pricing tiers', emoji: '✨', accent: 'rgba(16,185,129,0.14)' },
+              { title: 'Interactive App', desc: 'Full-page interactive HTML tool with local state', emoji: '⚡', accent: 'rgba(59,130,246,0.14)' },
+              { title: 'Booking & Checkout', desc: 'Reservation flow with modal confirmation', emoji: '🎟️', accent: 'rgba(245,158,11,0.14)' },
+            ].map((tpl, idx) => (
+              <button
+                key={idx}
+                onClick={() => openQuickStart(tpl.title, tpl.desc)}
+                style={{
+                  textAlign: 'left', padding: '12px 14px', borderRadius: 12,
+                  border: '1px solid rgba(255,255,255,0.06)', background: 'rgba(255,255,255,0.02)',
+                  cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12,
+                  transition: 'all 0.2s', fontFamily: 'inherit',
+                }}
+                onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(16,185,129,0.3)'; e.currentTarget.style.background = 'rgba(255,255,255,0.04)' }}
+                onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.06)'; e.currentTarget.style.background = 'rgba(255,255,255,0.02)' }}
+              >
+                <span style={{
+                  width: 34, height: 34, borderRadius: 9, background: tpl.accent,
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1rem', flexShrink: 0,
+                }}>
+                  {tpl.emoji}
+                </span>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#f1f5f9', marginBottom: 2 }}>{tpl.title}</div>
+                  <div style={{ fontSize: '0.72rem', color: '#64748b', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{tpl.desc}</div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* SEARCH & SORT BAR */}
+        <div style={{
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          gap: 12, marginBottom: 20, flexWrap: 'wrap',
+        }}>
+          <div style={{ position: 'relative', flex: '1 1 260px', maxWidth: 360 }}>
+            <Search size={14} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#64748b', pointerEvents: 'none' }} />
+            <input
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              placeholder="Search your projects..."
+              style={{
+                width: '100%', height: 38, padding: '0 14px 0 36px',
+                border: '1px solid rgba(255,255,255,0.08)', borderRadius: 10,
+                background: 'rgba(255,255,255,0.03)', color: '#f0f2f5',
+                fontSize: '0.82rem', outline: 'none', boxSizing: 'border-box',
+              }}
+            />
+          </div>
+          <select
+            value={sortBy}
+            onChange={e => setSortBy(e.target.value as 'recent' | 'name')}
+            style={{
+              height: 38, padding: '0 12px', borderRadius: 10,
+              border: '1px solid rgba(255,255,255,0.08)',
+              background: 'rgba(255,255,255,0.03)', color: '#cbd5e1',
+              fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer', outline: 'none',
+            }}
+          >
+            <option value="recent" style={{ background: '#0c0e12' }}>Recently Updated</option>
+            <option value="name" style={{ background: '#0c0e12' }}>Name (A–Z)</option>
+          </select>
+        </div>
+
+        {/* NEW PROJECT MODAL */}
         {showNewProject && (
           <div style={{
-            marginBottom: 32, padding: 24, borderRadius: 16,
-            border: '1px solid rgba(16,185,129,0.2)',
-            background: 'rgba(16,185,129,0.04)',
-          }}>
-            <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: 16 }}>Create new project</h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <input
-                value={newName}
-                onChange={e => setNewName(e.target.value)}
-                placeholder="Project name"
-                autoFocus
-                style={{
-                  width: '100%', height: 44, padding: '0 14px',
-                  border: '1px solid rgba(255,255,255,0.08)', borderRadius: 12,
-                  background: 'rgba(255,255,255,0.04)', color: '#f0f2f5',
-                  fontSize: '0.88rem', outline: 'none',
-                }}
-                onKeyDown={e => { if (e.key === 'Enter') createProject() }}
-              />
-              <input
-                value={newDesc}
-                onChange={e => setNewDesc(e.target.value)}
-                placeholder="Description (optional)"
-                style={{
-                  width: '100%', height: 44, padding: '0 14px',
-                  border: '1px solid rgba(255,255,255,0.08)', borderRadius: 12,
-                  background: 'rgba(255,255,255,0.04)', color: '#f0f2f5',
-                  fontSize: '0.88rem', outline: 'none',
-                }}
-              />
-              <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-                <button onClick={() => { setShowNewProject(false); setNewName(''); setNewDesc('') }} style={{
-                  padding: '8px 16px', borderRadius: 9999, fontSize: '0.8rem', fontWeight: 600,
-                  border: '1px solid rgba(255,255,255,0.06)',
-                  background: 'transparent', color: '#8b96a5', cursor: 'pointer',
-                }}>
-                  Cancel
+            position: 'fixed', inset: 0, zIndex: 100,
+            background: 'rgba(0,0,0,0.65)', backdropFilter: 'blur(8px)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16,
+          }} onClick={() => !creating && setShowNewProject(false)}>
+            <div style={{
+              width: 'min(460px, 100%)', padding: 26, borderRadius: 20,
+              border: '1px solid rgba(255,255,255,0.1)',
+              background: '#0c0e12', boxShadow: '0 32px 80px rgba(0,0,0,0.6)',
+            }} onClick={e => e.stopPropagation()}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
+                <h3 style={{ fontSize: '1.05rem', fontWeight: 700, margin: 0 }}>Create New Project</h3>
+                <button onClick={() => setShowNewProject(false)} style={{ background: 'none', border: 'none', color: '#64748b', cursor: 'pointer', padding: 4 }}>
+                  <X size={16} />
                 </button>
-                <button onClick={createProject} disabled={creating || !newName.trim()} style={{
-                  padding: '8px 20px', borderRadius: 9999, fontSize: '0.8rem', fontWeight: 700,
-                  border: 'none', background: !newName.trim() ? '#1a2e26' : 'linear-gradient(135deg, #10b981, #059669)',
-                  color: !newName.trim() ? '#4a5568' : 'white', cursor: !newName.trim() ? 'not-allowed' : 'pointer',
-                  display: 'flex', alignItems: 'center', gap: 6,
-                }}>
-                  {creating ? <><Loader2 size={14} /> Creating...</> : <><Plus size={14} /> Create</>}
-                </button>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <input
+                  value={newName}
+                  onChange={e => setNewName(e.target.value)}
+                  placeholder="Project name (e.g., Rocket Landing)"
+                  autoFocus
+                  style={{
+                    width: '100%', height: 44, padding: '0 14px',
+                    border: '1px solid rgba(255,255,255,0.08)', borderRadius: 12,
+                    background: 'rgba(255,255,255,0.04)', color: '#f0f2f5',
+                    fontSize: '0.88rem', outline: 'none', boxSizing: 'border-box',
+                  }}
+                  onKeyDown={e => { if (e.key === 'Enter') createProject() }}
+                />
+                <input
+                  value={newDesc}
+                  onChange={e => setNewDesc(e.target.value)}
+                  placeholder="Description (optional)"
+                  style={{
+                    width: '100%', height: 44, padding: '0 14px',
+                    border: '1px solid rgba(255,255,255,0.08)', borderRadius: 12,
+                    background: 'rgba(255,255,255,0.04)', color: '#f0f2f5',
+                    fontSize: '0.88rem', outline: 'none', boxSizing: 'border-box',
+                  }}
+                />
+                <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 6 }}>
+                  <button onClick={() => { setShowNewProject(false); setNewName(''); setNewDesc('') }} style={{
+                    padding: '9px 16px', borderRadius: 10, fontSize: '0.8rem', fontWeight: 600,
+                    border: '1px solid rgba(255,255,255,0.08)',
+                    background: 'transparent', color: '#94a3b8', cursor: 'pointer',
+                  }}>
+                    Cancel
+                  </button>
+                  <button onClick={createProject} disabled={creating || !newName.trim()} style={{
+                    padding: '9px 20px', borderRadius: 10, fontSize: '0.8rem', fontWeight: 700,
+                    border: 'none', background: !newName.trim() ? '#1a2e26' : 'linear-gradient(135deg, #10b981, #059669)',
+                    color: !newName.trim() ? '#4a5568' : 'white', cursor: !newName.trim() ? 'not-allowed' : 'pointer',
+                    display: 'flex', alignItems: 'center', gap: 6,
+                  }}>
+                    {creating ? <><Loader2 size={14} /> Creating...</> : <><Plus size={14} /> Create & Open</>}
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -234,78 +403,114 @@ export default function DashboardPage() {
             <Loader2 size={24} style={{ animation: 'spin 0.8s linear infinite' }} />
             <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
           </div>
-        ) : projects.length === 0 ? (
+        ) : filteredProjects.length === 0 ? (
           <div style={{
             textAlign: 'center', padding: '60px 24px',
-            border: '1px dashed rgba(255,255,255,0.06)', borderRadius: 20,
+            border: '1px dashed rgba(255,255,255,0.08)', borderRadius: 20,
+            background: 'rgba(255,255,255,0.015)',
           }}>
-            <div style={{ fontSize: '3rem', marginBottom: 16 }}>🚀</div>
-            <h3 style={{ fontSize: '1.2rem', fontWeight: 700, marginBottom: 8 }}>No projects yet</h3>
-            <p style={{ color: '#6b7280', fontSize: '0.85rem', marginBottom: 24 }}>
-              Create your first project and start building with AI.
+            <div style={{ fontSize: '2.5rem', marginBottom: 12 }}>🚀</div>
+            <h3 style={{ fontSize: '1.15rem', fontWeight: 700, marginBottom: 8 }}>
+              {search ? 'No matching projects' : 'No projects yet'}
+            </h3>
+            <p style={{ color: '#6b7280', fontSize: '0.85rem', marginBottom: 22 }}>
+              {search ? 'Try a different search term.' : 'Create your first project or pick a Quick Start template above.'}
             </p>
-            <button onClick={() => setShowNewProject(true)} style={{
-              padding: '10px 24px', borderRadius: 9999, fontSize: '0.85rem', fontWeight: 700,
-              border: 'none', background: 'linear-gradient(135deg, #10b981, #059669)',
-              color: 'white', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 8,
-            }}>
-              <Plus size={16} /> Create your first project
-            </button>
+            {!search && (
+              <button onClick={() => setShowNewProject(true)} style={{
+                padding: '10px 22px', borderRadius: 12, fontSize: '0.85rem', fontWeight: 700,
+                border: 'none', background: 'linear-gradient(135deg, #10b981, #059669)',
+                color: 'white', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 8,
+              }}>
+                <Plus size={16} /> Create your first project
+              </button>
+            )}
           </div>
         ) : (
           <div style={{
-            display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+            display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
             gap: 16,
           }}>
-            {projects.map((project, i) => (
+            {filteredProjects.map((project, i) => (
               <div key={project.id} onClick={() => router.push(`/workspace/${project.id}`)} style={{
                 padding: 20, borderRadius: 16,
-                border: '1px solid rgba(255,255,255,0.06)',
+                border: '1px solid rgba(255,255,255,0.07)',
                 background: 'rgba(255,255,255,0.02)',
                 cursor: 'pointer',
-                transition: 'all 0.2s',
-                opacity: mounted ? 1 : 0, transform: mounted ? 'translateY(0)' : 'translateY(20px)',
-                transitionDelay: `${i * 0.04}s`,
+                transition: 'all 0.22s cubic-bezier(0.4, 0, 0.2, 1)',
+                opacity: mounted ? 1 : 0, transform: mounted ? 'translateY(0)' : 'translateY(16px)',
+                transitionDelay: `${Math.min(i, 8) * 0.03}s`,
+                display: 'flex', flexDirection: 'column',
               }}
-                onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(16,185,129,0.2)'; e.currentTarget.style.background = 'rgba(16,185,129,0.04)' }}
-                onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.06)'; e.currentTarget.style.background = 'rgba(255,255,255,0.02)' }}
+                onMouseEnter={e => {
+                  e.currentTarget.style.borderColor = 'rgba(16,185,129,0.35)'
+                  e.currentTarget.style.background = 'rgba(16,185,129,0.04)'
+                  e.currentTarget.style.transform = 'translateY(-2px)'
+                  e.currentTarget.style.boxShadow = '0 14px 34px rgba(0,0,0,0.4)'
+                }}
+                onMouseLeave={e => {
+                  e.currentTarget.style.borderColor = 'rgba(255,255,255,0.07)'
+                  e.currentTarget.style.background = 'rgba(255,255,255,0.02)'
+                  e.currentTarget.style.transform = 'none'
+                  e.currentTarget.style.boxShadow = 'none'
+                }}
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
-                  <div style={{ fontSize: '1.3rem' }}>
-                    {project.name.includes('SaaS') ? '⚡' : project.name.includes('Store') ? '🛒' : project.name.includes('Blog') ? '📝' : project.name.includes('Dash') ? '📊' : '📁'}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <span style={{
+                      width: 34, height: 34, borderRadius: 10,
+                      background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.2)',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1rem',
+                    }}>
+                      {project.name.includes('SaaS') ? '⚡' : project.name.includes('Store') ? '🛒' : project.name.includes('Blog') ? '📝' : project.name.includes('Dash') ? '📊' : '🧩'}
+                    </span>
+                    {project.versions?.[0] && (
+                      <span style={{
+                        fontSize: '0.64rem', fontWeight: 700, padding: '2px 8px', borderRadius: 9999,
+                        background: 'rgba(16,185,129,0.12)', color: '#34d399',
+                        border: '1px solid rgba(16,185,129,0.2)',
+                      }}>
+                        v{project.versions[0].versionNumber}
+                      </span>
+                    )}
                   </div>
                   <div style={{ display: 'flex', gap: 4 }}>
-                    <a href={`/api/projects/${project.id}/download`} onClick={e => e.stopPropagation()} style={{
-                      padding: 6, borderRadius: 8, border: 'none',
-                      background: 'rgba(255,255,255,0.04)', color: '#6b7280', cursor: 'pointer',
+                    <a href={`/api/projects/${project.id}/download`} onClick={e => e.stopPropagation()} title="Download ZIP" style={{
+                      padding: 7, borderRadius: 8, border: '1px solid rgba(255,255,255,0.06)',
+                      background: 'rgba(255,255,255,0.03)', color: '#94a3b8', cursor: 'pointer',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                     }}>
                       <Download size={13} />
                     </a>
-                    <button onClick={(e) => handleDelete(project.id, e)} style={{
-                      padding: 6, borderRadius: 8, border: 'none',
-                      background: 'rgba(255,255,255,0.04)', color: '#6b7280', cursor: 'pointer',
+                    <button onClick={(e) => handleDelete(project.id, e)} title="Delete project" style={{
+                      padding: 7, borderRadius: 8, border: '1px solid rgba(255,255,255,0.06)',
+                      background: 'rgba(255,255,255,0.03)', color: '#94a3b8', cursor: 'pointer',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                     }}>
                       <Trash2 size={13} />
                     </button>
                   </div>
                 </div>
-                <h3 style={{ fontSize: '0.92rem', fontWeight: 700, marginBottom: 4 }}>{project.name}</h3>
-                {project.description && (
-                  <p style={{ fontSize: '0.78rem', color: '#6b7280', marginBottom: 12, lineHeight: 1.5 }}>
-                    {project.description}
-                  </p>
-                )}
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.72rem', color: '#4a5568' }}>
-                  <Clock size={12} />
-                  {new Date(project.updatedAt).toLocaleDateString()}
-                  {project.versions?.[0] && (
-                    <>
-                      <span>·</span>
-                      <span>v{project.versions[0].versionNumber}</span>
-                    </>
-                  )}
+                <h3 style={{ fontSize: '0.98rem', fontWeight: 700, margin: '0 0 6px', color: '#f8fafc', letterSpacing: '-0.02em' }}>
+                  {project.name}
+                </h3>
+                <p style={{
+                  fontSize: '0.78rem', color: '#8b96a5', margin: '0 0 auto', lineHeight: 1.5, minHeight: 36,
+                  display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden',
+                }}>
+                  {project.description || 'AI-generated workspace project'}
+                </p>
+                <div style={{
+                  display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                  marginTop: 16, paddingTop: 12, borderTop: '1px solid rgba(255,255,255,0.05)',
+                  fontSize: '0.74rem', color: '#64748b',
+                }}>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                    <Clock size={12} /> {new Date(project.updatedAt).toLocaleDateString()}
+                  </span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: '#34d399', fontWeight: 600 }}>
+                    Open Studio <ArrowUpRight size={13} />
+                  </span>
                 </div>
               </div>
             ))}

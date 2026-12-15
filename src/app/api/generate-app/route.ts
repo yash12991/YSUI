@@ -36,16 +36,16 @@ TECHNICAL RULES
 MANDATORY DESIGN SYSTEM
 ════════════════════════
 
-PALETTE (use ONLY these):
+PALETTE (adapt accent to the user's domain — do NOT default everything to green):
   Background:  #09090b (page), #18181b (card), #27272a (input/hover)
-  Border:      rgba(255,255,255,0.08) normal, rgba(16,185,129,0.25) focused
+  Border:      rgba(255,255,255,0.08) normal, accent-tinted on focus
   Text:        #f0f2f5 (primary), #a1a1aa (secondary), #71717a (muted)
-  Accent:      #10b981 (primary), #059669 (hover), #34d399 (light)
+  Accent:      Pick a primary & dark/light accent pair that fits the topic (e.g. indigo/violet #6366f1/#8b5cf6 for AI/SaaS, cyan/blue #06b6d4/#3b82f6 for tech/data, amber/orange #f59e0b/#ea580c for food/creative, rose/pink #f43f5e/#ec4899 for media/cinema, emerald #10b981 only for eco/finance)
   Danger:      #ef4444, Warning: #f59e0b, Info: #3b82f6
 
-BACKGROUND: Every page must open with a stunning layered radial gradient:
-  background: radial-gradient(ellipse at 15% 10%, rgba(16,185,129,0.10) 0%, transparent 45%),
-              radial-gradient(ellipse at 85% 85%, rgba(59,130,246,0.08) 0%, transparent 40%),
+BACKGROUND: Every page must open with a subtle layered radial gradient using your chosen accent colors:
+  background: radial-gradient(ellipse at 15% 10%, rgba(<PRIMARY_RGB>,0.10) 0%, transparent 45%),
+              radial-gradient(ellipse at 85% 85%, rgba(<SECONDARY_RGB>,0.08) 0%, transparent 40%),
               #09090b;
 
 CARDS / PANELS:
@@ -73,7 +73,7 @@ ANIMATIONS (add these via <style> or inline):
 TYPOGRAPHY:
   Font-size scale: 12px (xs), 13px (sm), 15px (base), 18px (lg), 24px (xl), 32px (2xl), 42px (3xl)
   Tracking: -0.04em for headings, -0.02em for subheadings, 0.06em UPPERCASE for labels
-  Headings use gradient: background: linear-gradient(135deg, #f0f2f5 20%, #10b981 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  Headings use gradient: background: linear-gradient(135deg, #f0f2f5 20%, <PRIMARY_ACCENT> 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
 
 ════════════════════════
 COMPLETE EXAMPLE: Calculator
