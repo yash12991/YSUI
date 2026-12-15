@@ -4,6 +4,7 @@ import { ApiResponse, GenerationResult } from '@/types';
 import { addVersion } from '@/lib/store';
 import { createVersion } from '@/lib/db/queries';
 import { createNextProjectFiles } from '@/lib/generation/projectFiles';
+import { tryDeterministicModify } from '@/lib/ltnc/deterministicModify';
 
 export async function POST(request: NextRequest) {
     try {
@@ -23,13 +24,35 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        const result: GenerationResult = await orchestrateModification({
-            prompt: body.prompt,
-            currentCode: body.currentCode,
-            currentVersion: body.currentVersion || 0,
-            previousLayout: body.previousLayout,
-            previousComponentList: body.previousComponentList,
-        });
+        const deterministic = tryDeterministicModify(body.prompt, body.currentCode);
+
+        const result: GenerationResult = deterministic.matched
+            ? {
+                plan: {
+                    layout: body.previousLayout || 'single-column',
+                    components: [],
+                    reasoning: deterministic.summary,
+                },
+                generation: {
+                    code: deterministic.code,
+                    componentList: body.previousComponentList || [],
+                },
+                explanation: {
+                    explanation: deterministic.summary,
+                    componentChoices: [],
+                    layoutReason: 'Deterministic LTNC edit (0 AI tokens used).',
+                },
+                version: (body.currentVersion || 0) + 1,
+                timestamp: new Date().toISOString(),
+                userPrompt: body.prompt,
+            }
+            : await orchestrateModification({
+                prompt: body.prompt,
+                currentCode: body.currentCode,
+                currentVersion: body.currentVersion || 0,
+                previousLayout: body.previousLayout,
+                previousComponentList: body.previousComponentList,
+            });
         result.files = createNextProjectFiles(result, body.projectName || result.userPrompt);
 
         addVersion({

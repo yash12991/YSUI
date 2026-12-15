@@ -8,6 +8,7 @@
 import { ComponentType } from '@/types';
 import { callAI } from './aiProvider';
 import { getComponentDescriptions } from '../validation';
+import { locateModificationTargets } from '../ltnc/deterministicModify';
 
 // ---- PROMPT TEMPLATE ----
 
@@ -69,11 +70,16 @@ export async function runModifier(
 - Components in use: ${previousContext.componentList?.join(', ') || 'unknown'}`
         : '';
 
+    const targets = locateModificationTargets(modificationPrompt, currentCode);
+    const targetHints = targets.length > 0
+        ? `\nLikely target locations to modify:\n${targets.map(t => `- ${t}`).join('\n')}`
+        : '';
+
     const userMessage = `Current code:
 \`\`\`tsx
 ${currentCode}
 \`\`\`
-${contextInfo}
+${contextInfo}${targetHints}
 
 User wants this modification:
 "${modificationPrompt}"

@@ -7,18 +7,19 @@ import styles from '@/styles/components/appLayout.module.css'
 import { ChatPanel } from '@/components/layout/ChatPanel'
 import { CodePanel } from '@/components/layout/CodePanel'
 import { VersionHistory } from '@/components/layout/VersionHistory'
+import { VisualEditorPanel } from '@/components/layout/VisualEditorPanel'
 import { PreviewPanel } from '@/components/preview/PreviewPanel'
 import { ShareDialog } from '@/components/ShareDialog'
 import { ChatMessage, GenerationResult, ComponentNode, ComponentType, ProjectFile, VersionEntry } from '@/types'
 import { Template } from '@/lib/templates'
 import {
   PanelLeft, Code2, Eye, Clock, RotateCcw,
-  Trash2, LogOut, Save, Download, ArrowLeft
+  Trash2, LogOut, Save, Download, ArrowLeft, Sliders, Zap
 } from 'lucide-react'
 import { Logo } from '@/components/ui/Logo'
 import { safeGetUser, safeClearUser } from '@/lib/storage'
 
-type ViewTab = 'split' | 'code' | 'preview'
+type ViewTab = 'split' | 'visual' | 'code' | 'preview'
 type AuthUser = { id: string; email: string; name?: string | null }
 
 const INTERACTIVE_APP_KEYWORDS = [
@@ -72,6 +73,7 @@ export default function WorkspacePage() {
   const [previewError, setPreviewError] = useState<string | undefined>()
   const [currentTitle, setCurrentTitle] = useState('')
   const [projectFiles, setProjectFiles] = useState<ProjectFile[]>([])
+  const [zeroTokenEdits, setZeroTokenEdits] = useState(0)
 
   const versionCounterRef = useRef(0)
 
@@ -407,6 +409,43 @@ export default function WorkspacePage() {
     router.push('/')
   }
 
+  const handleVisualApply = useCallback(async (nextCode: string, summary: string) => {
+    const nextVersion = ++versionCounterRef.current
+    setCurrentVersion(nextVersion)
+    setZeroTokenEdits(c => c + 1)
+    if (outputMode === 'html') {
+      setCurrentHtml(nextCode)
+    } else {
+      setCurrentCode(nextCode)
+      setPreviewKey(k => k + 1)
+    }
+    setMessages(prev => [
+      ...prev,
+      {
+        id: `ltnc-${Date.now()}`,
+        role: 'assistant',
+        content: summary,
+        timestamp: new Date().toISOString(),
+      },
+    ])
+    if (user) {
+      await fetch(`/api/projects/${projectId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'x-user-id': user.id },
+        body: JSON.stringify({
+          versionNumber: nextVersion,
+          frontendCode: nextCode,
+          backendSpec: {
+            outputMode,
+            prompt: summary,
+            plan: { layout: previewLayout, components: previewComponents, reasoning: summary },
+            explanation: { explanation: summary, componentChoices: [], layoutReason: '0-token LTNC visual edit' },
+          },
+        }),
+      }).catch(() => {})
+    }
+  }, [outputMode, previewLayout, previewComponents, projectId, user])
+
   return (
     <div className={styles.appContainer}>
       <div className={styles.topBar}>
@@ -421,6 +460,9 @@ export default function WorkspacePage() {
           {currentVersion !== null && (
             <span className={styles.versionTag}>v{currentVersion}</span>
           )}
+          <span className={styles.versionTag} style={{ background: 'rgba(16,185,129,0.1)', color: '#34d399', border: '1px solid rgba(16,185,129,0.2)' }} title="LTNC: Visual & deterministic edits use 0 AI tokens">
+            <Zap size={11} /> LTNC {zeroTokenEdits > 0 ? `(${zeroTokenEdits} 0-tok)` : 'Ready'}
+          </span>
           <span className={styles.versionTag}><Save size={11} /> Auto-saved</span>
           <a className={styles.topBarButton} href={`/api/projects/${projectId}/download`}>
             <Download size={13} /> ZIP
@@ -476,6 +518,9 @@ export default function WorkspacePage() {
             <button className={`${styles.tab} ${activeTab === 'split' ? styles.tabActive : ''}`} onClick={() => setActiveTab('split')} id="tab-split">
               <PanelLeft size={14} /> Split View
             </button>
+            <button className={`${styles.tab} ${activeTab === 'visual' ? styles.tabActive : ''}`} onClick={() => setActiveTab('visual')} id="tab-visual">
+              <Sliders size={14} /> Visual Edit
+            </button>
             <button className={`${styles.tab} ${activeTab === 'code' ? styles.tabActive : ''}`} onClick={() => setActiveTab('code')} id="tab-code">
               <Code2 size={14} /> Code
             </button>
@@ -489,6 +534,26 @@ export default function WorkspacePage() {
               <div className={styles.splitView}>
                 <div className={styles.splitLeft}>
                   <CodePanel code={currentCode || (currentHtml ? currentHtml : '')} files={projectFiles} componentList={componentList} />
+                </div>
+                <div className={styles.splitRight}>
+                  <PreviewPanel
+                    key={previewKey}
+                    components={previewComponents}
+                    layout={previewLayout}
+                    version={currentVersion}
+                    error={previewError}
+                    code={currentCode || undefined}
+                    htmlOutput={currentHtml || undefined}
+                    outputMode={outputMode}
+                    title={currentTitle}
+                  />
+                </div>
+              </div>
+            )}
+            {activeTab === 'visual' && (
+              <div className={styles.splitView}>
+                <div className={styles.splitLeft}>
+                  <VisualEditorPanel code={currentCode || currentHtml} onApplyCode={handleVisualApply} />
                 </div>
                 <div className={styles.splitRight}>
                   <PreviewPanel
