@@ -384,12 +384,33 @@ function buildIframeHTML(code: string, origin = ''): string {
 <body>
 <div id="root"></div>
 <script>
+try { window.localStorage; } catch (e) {
+  var _mem = {};
+  Object.defineProperty(window, 'localStorage', {
+    value: {
+      getItem: function(k) { return Object.prototype.hasOwnProperty.call(_mem, k) ? _mem[k] : null; },
+      setItem: function(k, v) { _mem[k] = String(v); },
+      removeItem: function(k) { delete _mem[k]; },
+      clear: function() { _mem = {}; }
+    }
+  });
+}
 window.addEventListener('error', function(e) {
   window.parent.postMessage({ type: 'PREVIEW_ERROR', message: e.message || 'Runtime error in preview' }, '*');
 });
 window.addEventListener('unhandledrejection', function(e) {
   var msg = (e.reason && e.reason.message) ? e.reason.message : String(e.reason || 'Unhandled promise rejection');
   window.parent.postMessage({ type: 'PREVIEW_ERROR', message: msg }, '*');
+});
+document.addEventListener('click', function(e) {
+  var link = e.target && e.target.closest ? e.target.closest('a') : null;
+  if (!link) return;
+  var href = link.getAttribute('href') || '';
+  if (href.startsWith('#')) return;
+  e.preventDefault();
+  if (/^https?:\/\//i.test(href)) {
+    window.open(href, '_blank', 'noopener,noreferrer');
+  }
 });
 </script>
 <script src="${origin}/vendor/react.production.min.js"></script>
@@ -472,10 +493,11 @@ window.addEventListener('unhandledrejection', function(e) {
 
 /** Build direct HTML iframe (full-app mode — no Babel needed) */
 function buildDirectHTML(html: string): string {
+  const navGuard = `<script>try{window.localStorage;}catch(e){var _m={};Object.defineProperty(window,'localStorage',{value:{getItem:function(k){return Object.prototype.hasOwnProperty.call(_m,k)?_m[k]:null;},setItem:function(k,v){_m[k]=String(v);},removeItem:function(k){delete _m[k];},clear:function(){_m={};}}});}document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a'):null;if(!a)return;var h=a.getAttribute('href')||'';if(h.startsWith('#'))return;e.preventDefault();if(/^https?:\\/\\//i.test(h))window.open(h,'_blank','noopener,noreferrer');});</script>`;
   if (!html.includes('<body')) {
-    return `<!DOCTYPE html><html><head><style>body{background:#09090b;color:#eceff2;font-family:system-ui,sans-serif;margin:0}*{box-sizing:border-box}</style></head><body>${html}</body></html>`;
+    return `<!DOCTYPE html><html><head><style>body{background:#09090b;color:#eceff2;font-family:system-ui,sans-serif;margin:0}*{box-sizing:border-box}</style></head><body>${html}${navGuard}</body></html>`;
   }
-  return html;
+  return html.includes('</body>') ? html.replace('</body>', `${navGuard}</body>`) : `${html}${navGuard}`;
 }
 
 // ── LivePreview Component ──
@@ -635,7 +657,7 @@ const LivePreview: React.FC<LivePreviewProps> = ({ code, outputMode = 'tsx', tit
           title="Live Preview"
           srcDoc={iframeHtml}
           onLoad={() => setLoading(false)}
-          sandbox="allow-scripts allow-same-origin allow-forms"
+          sandbox="allow-scripts allow-forms"
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 'none', display: 'block', opacity: loading || error ? 0 : 1, transition: 'opacity 300ms ease' }}
         />
       </div>
