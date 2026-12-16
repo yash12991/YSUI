@@ -55,7 +55,7 @@ export default function SignupPage() {
         if (p.y < 0 || p.y > canvas.height) p.vy *= -1
         ctx2d.beginPath()
         ctx2d.arc(p.x, p.y, p.size, 0, Math.PI * 2)
-        ctx2d.fillStyle = `rgba(192,122,88, ${p.alpha})`
+        ctx2d.fillStyle = `rgba(169,165,243, ${p.alpha})`
         ctx2d.fill()
       }
       for (let i = 0; i < particles.length; i++) {
@@ -67,7 +67,7 @@ export default function SignupPage() {
             ctx2d.beginPath()
             ctx2d.moveTo(particles[i].x, particles[i].y)
             ctx2d.lineTo(particles[j].x, particles[j].y)
-            ctx2d.strokeStyle = `rgba(192,122,88, ${0.06 * (1 - dist / 120)})`
+            ctx2d.strokeStyle = `rgba(169,165,243, ${0.06 * (1 - dist / 120)})`
             ctx2d.lineWidth = 0.5
             ctx2d.stroke()
           }
@@ -126,8 +126,8 @@ export default function SignupPage() {
       display: 'flex',
       position: 'relative',
       overflow: 'hidden',
-      background: '#15120F',
-      fontFamily: "'Inter Tight', system-ui, sans-serif",
+      background: '#100c20',
+      fontFamily: "'Inter', system-ui, sans-serif",
     }}>
       <canvas ref={canvasRef} style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none' }} />
 
@@ -137,7 +137,7 @@ export default function SignupPage() {
         right: '10%',
         width: '500px',
         height: '500px',
-        background: 'radial-gradient(circle, rgba(192,122,88,0.08) 0%, transparent 70%)',
+        background: 'radial-gradient(circle, rgba(169,165,243,0.08) 0%, transparent 70%)',
         pointerEvents: 'none',
         borderRadius: '50%',
         zIndex: 0,
@@ -161,7 +161,7 @@ export default function SignupPage() {
           flexDirection: 'column',
           justifyContent: 'center',
           padding: '60px',
-          background: 'linear-gradient(135deg, rgba(192,122,88,0.04) 0%, rgba(5,150,105,0.02) 50%, rgba(13,148,136,0.04) 100%)',
+          background: 'linear-gradient(135deg, rgba(169,165,243,0.04) 0%, rgba(5,150,105,0.02) 50%, rgba(13,148,136,0.04) 100%)',
           borderRight: '1px solid rgba(255,255,255,0.05)',
           position: 'relative',
           overflow: 'hidden',
@@ -172,7 +172,7 @@ export default function SignupPage() {
             left: '10%',
             width: '300px',
             height: '300px',
-            background: 'radial-gradient(circle, rgba(192,122,88,0.1) 0%, transparent 70%)',
+            background: 'radial-gradient(circle, rgba(169,165,243,0.1) 0%, transparent 70%)',
             borderRadius: '50%',
             pointerEvents: 'none',
           }} />
@@ -254,7 +254,7 @@ export default function SignupPage() {
                 fontSize: '2rem',
                 fontWeight: 800,
                 letterSpacing: '-0.04em',
-                background: 'linear-gradient(135deg, #f0f2f5 0%, #C07A58 60%)',
+                background: 'linear-gradient(135deg, #f0f2f5 0%, #a9a5f3 60%)',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
                 backgroundClip: 'text',
@@ -287,13 +287,13 @@ export default function SignupPage() {
                         background: 'rgba(255,255,255,0.04)',
                         color: '#f0f2f5',
                         fontSize: '0.88rem',
-                        fontFamily: "'Inter Tight', system-ui, sans-serif",
+                        fontFamily: "'Inter', system-ui, sans-serif",
                         fontWeight: 500,
                         outline: 'none',
                         transition: 'all 0.2s',
                         boxSizing: 'border-box',
                       }}
-                      onFocus={(e) => { e.target.style.borderColor = 'rgba(192,122,88,0.4)'; e.target.style.boxShadow = '0 0 0 3px rgba(192,122,88,0.08)' }}
+                      onFocus={(e) => { e.target.style.borderColor = 'rgba(169,165,243,0.4)'; e.target.style.boxShadow = '0 0 0 3px rgba(169,165,243,0.08)' }}
                       onBlur={(e) => { e.target.style.borderColor = 'rgba(255,255,255,0.08)'; e.target.style.boxShadow = 'none' }}
                     />
                   </div>
@@ -321,13 +321,13 @@ export default function SignupPage() {
                         background: 'rgba(255,255,255,0.04)',
                         color: '#f0f2f5',
                         fontSize: '0.88rem',
-                        fontFamily: "'Inter Tight', system-ui, sans-serif",
+                        fontFamily: "'Inter', system-ui, sans-serif",
                         fontWeight: 500,
                         outline: 'none',
                         transition: 'all 0.2s',
                         boxSizing: 'border-box',
                       }}
-                      onFocus={(e) => { e.target.style.borderColor = 'rgba(192,122,88,0.4)'; e.target.style.boxShadow = '0 0 0 3px rgba(192,122,88,0.08)' }}
+                      onFocus={(e) => { e.target.style.borderColor = 'rgba(169,165,243,0.4)'; e.target.style.boxShadow = '0 0 0 3px rgba(169,165,243,0.08)' }}
                       onBlur={(e) => { e.target.style.borderColor = 'rgba(255,255,255,0.08)'; e.target.style.boxShadow = 'none' }}
                     />
                   </div>
@@ -355,13 +355,13 @@ export default function SignupPage() {
                         background: 'rgba(255,255,255,0.04)',
                         color: '#f0f2f5',
                         fontSize: '0.88rem',
-                        fontFamily: "'Inter Tight', system-ui, sans-serif",
+                        fontFamily: "'Inter', system-ui, sans-serif",
                         fontWeight: 500,
                         outline: 'none',
                         transition: 'all 0.2s',
                         boxSizing: 'border-box',
                       }}
-                      onFocus={(e) => { e.target.style.borderColor = 'rgba(192,122,88,0.4)'; e.target.style.boxShadow = '0 0 0 3px rgba(192,122,88,0.08)' }}
+                      onFocus={(e) => { e.target.style.borderColor = 'rgba(169,165,243,0.4)'; e.target.style.boxShadow = '0 0 0 3px rgba(169,165,243,0.08)' }}
                       onBlur={(e) => { e.target.style.borderColor = 'rgba(255,255,255,0.08)'; e.target.style.boxShadow = 'none' }}
                     />
                     <button
@@ -396,7 +396,7 @@ export default function SignupPage() {
                           width: `${(passwordScore / passwordChecks.length) * 100}%`,
                           borderRadius: '2px',
                           transition: 'all 0.3s',
-                          background: passwordScore <= 1 ? '#ef4444' : passwordScore <= 2 ? '#f59e0b' : passwordScore <= 3 ? '#C07A58' : '#22c55e',
+                          background: passwordScore <= 1 ? '#ef4444' : passwordScore <= 2 ? '#f59e0b' : passwordScore <= 3 ? '#a9a5f3' : '#22c55e',
                         }} />
                       </div>
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px' }}>
@@ -432,11 +432,11 @@ export default function SignupPage() {
                     height: '48px',
                     border: 'none',
                     borderRadius: '14px',
-                    background: loading ? 'linear-gradient(135deg, #065f46 0%, #047857 100%)' : 'linear-gradient(135deg, #C07A58 0%, #A46243 50%, #0d9488 100%)',
+                    background: loading ? 'linear-gradient(135deg, #065f46 0%, #047857 100%)' : 'linear-gradient(135deg, #a9a5f3 0%, #8580e0 50%, #0d9488 100%)',
                     color: 'white',
                     fontSize: '0.9rem',
                     fontWeight: 700,
-                    fontFamily: "'Inter Tight', system-ui, sans-serif",
+                    fontFamily: "'Inter', system-ui, sans-serif",
                     cursor: loading ? 'not-allowed' : 'pointer',
                     display: 'flex',
                     alignItems: 'center',
@@ -444,10 +444,10 @@ export default function SignupPage() {
                     gap: '8px',
                     transition: 'all 0.2s',
                     opacity: loading ? 0.7 : 1,
-                    boxShadow: '0 0 24px rgba(192,122,88,0.2)',
+                    boxShadow: '0 0 24px rgba(169,165,243,0.2)',
                   }}
-                  onMouseEnter={(e) => { if (!loading) { e.currentTarget.style.transform = 'translateY(-1px)'; e.currentTarget.style.boxShadow = '0 0 32px rgba(192,122,88,0.3)' } }}
-                  onMouseLeave={(e) => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '0 0 24px rgba(192,122,88,0.2)' }}
+                  onMouseEnter={(e) => { if (!loading) { e.currentTarget.style.transform = 'translateY(-1px)'; e.currentTarget.style.boxShadow = '0 0 32px rgba(169,165,243,0.3)' } }}
+                  onMouseLeave={(e) => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '0 0 24px rgba(169,165,243,0.2)' }}
                 >
                   {loading ? (
                     <>
@@ -475,7 +475,7 @@ export default function SignupPage() {
                     color: '#f0f2f5',
                     fontSize: '0.8rem',
                     fontWeight: 600,
-                    fontFamily: "'Inter Tight', system-ui, sans-serif",
+                    fontFamily: "'Inter', system-ui, sans-serif",
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
@@ -496,7 +496,7 @@ export default function SignupPage() {
                     color: '#f0f2f5',
                     fontSize: '0.8rem',
                     fontWeight: 600,
-                    fontFamily: "'Inter Tight', system-ui, sans-serif",
+                    fontFamily: "'Inter', system-ui, sans-serif",
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
@@ -513,15 +513,15 @@ export default function SignupPage() {
 
                 <p style={{ color: '#4a5568', fontSize: '0.72rem', textAlign: 'center', margin: '0', lineHeight: 1.5 }}>
                   By creating an account, you agree to our{' '}
-                  <a href="#" style={{ color: '#C07A58', textDecoration: 'none' }}>Terms of Service</a> and{' '}
-                  <a href="#" style={{ color: '#C07A58', textDecoration: 'none' }}>Privacy Policy</a>.
+                  <a href="#" style={{ color: '#a9a5f3', textDecoration: 'none' }}>Terms of Service</a> and{' '}
+                  <a href="#" style={{ color: '#a9a5f3', textDecoration: 'none' }}>Privacy Policy</a>.
                 </p>
               </form>
             </div>
 
             <p style={{ textAlign: 'center', color: '#4a5568', fontSize: '0.82rem', marginTop: '24px' }}>
               Already have an account?{' '}
-              <Link href="/login" style={{ color: '#C07A58', fontWeight: 600, textDecoration: 'none' }}>
+              <Link href="/login" style={{ color: '#a9a5f3', fontWeight: 600, textDecoration: 'none' }}>
                 Sign in <ArrowRight size={12} style={{ display: 'inline', verticalAlign: 'middle' }} />
               </Link>
             </p>

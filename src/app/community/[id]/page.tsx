@@ -107,19 +107,19 @@ export default function CommunityDetailPage() {
 
   if (loading) {
     return (
-      <div style={{ minHeight: '100vh', background: '#15120F', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div style={{ width: 24, height: 24, border: '2px solid rgba(255,255,255,0.1)', borderTopColor: '#C07A58', borderRadius: '50%', animation: 'spin 0.6s linear infinite' }} />
+      <div style={{ minHeight: '100vh', background: '#100c20', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ width: 24, height: 24, border: '2px solid rgba(255,255,255,0.1)', borderTopColor: '#a9a5f3', borderRadius: '50%', animation: 'spin 0.6s linear infinite' }} />
       </div>
     )
   }
 
   if (error || !component) {
     return (
-      <div style={{ minHeight: '100vh', background: '#15120F', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#6b7280', fontFamily: "'Inter Tight', system-ui, sans-serif" }}>
+      <div style={{ minHeight: '100vh', background: '#100c20', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#6b7280', fontFamily: "'Inter', system-ui, sans-serif" }}>
         <div style={{ textAlign: 'center' }}>
           <div style={{ fontSize: '3rem', marginBottom: '12px' }}>🔍</div>
           <p>{error || 'Component not found'}</p>
-          <Link href="/community" style={{ color: '#C07A58', textDecoration: 'none', fontSize: '0.85rem' }}>Back to gallery</Link>
+          <Link href="/community" style={{ color: '#a9a5f3', textDecoration: 'none', fontSize: '0.85rem' }}>Back to gallery</Link>
         </div>
       </div>
     )
@@ -128,8 +128,8 @@ export default function CommunityDetailPage() {
   return (
     <div style={{
       minHeight: '100vh',
-      background: '#15120F',
-      fontFamily: "'Inter Tight', system-ui, sans-serif",
+      background: '#100c20',
+      fontFamily: "'Inter', system-ui, sans-serif",
       color: '#f0f2f5',
     }}>
       <div style={{
@@ -177,7 +177,7 @@ export default function CommunityDetailPage() {
                   <span key={i} style={{
                     fontSize: '0.6rem', fontWeight: 700, letterSpacing: '0.06em',
                     padding: '3px 10px', borderRadius: '6px',
-                    background: 'rgba(192,122,88,0.08)', color: '#D68D6A',
+                    background: 'rgba(169,165,243,0.08)', color: '#c4c1ff',
                     textTransform: 'uppercase',
                   }}>{tag}</span>
                 ))}
@@ -191,7 +191,7 @@ export default function CommunityDetailPage() {
               <h1 style={{
                 fontSize: '1.6rem', fontWeight: 800, letterSpacing: '-0.03em',
                 margin: 0,
-                background: 'linear-gradient(135deg, #f0f2f5 0%, #C07A58 60%)',
+                background: 'linear-gradient(135deg, #f0f2f5 0%, #a9a5f3 60%)',
                 WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
                 backgroundClip: 'text',
               }}>{component.title}</h1>
@@ -211,7 +211,7 @@ export default function CommunityDetailPage() {
                 padding: '8px 14px', border: '1px solid rgba(255,255,255,0.08)',
                 borderRadius: '10px', background: liked ? 'rgba(239,68,68,0.1)' : 'rgba(255,255,255,0.02)',
                 color: liked ? '#fca5a5' : '#94a3b8', cursor: 'pointer',
-                fontSize: '0.8rem', fontWeight: 600, fontFamily: "'Inter Tight', system-ui, sans-serif",
+                fontSize: '0.8rem', fontWeight: 600, fontFamily: "'Inter', system-ui, sans-serif",
                 transition: 'all 0.2s',
               }}>
                 <Heart size={14} fill={liked ? '#fca5a5' : 'none'} /> {component.likes}
@@ -221,7 +221,7 @@ export default function CommunityDetailPage() {
                 padding: '8px 14px', border: '1px solid rgba(99,102,241,0.3)',
                 borderRadius: '10px', background: 'rgba(99,102,241,0.1)',
                 color: '#a5b4fc', cursor: promptLoading ? 'wait' : 'pointer',
-                fontSize: '0.8rem', fontWeight: 600, fontFamily: "'Inter Tight', system-ui, sans-serif",
+                fontSize: '0.8rem', fontWeight: 600, fontFamily: "'Inter', system-ui, sans-serif",
                 transition: 'all 0.2s',
               }}>
                 {promptLoading ? <Loader2 size={14} style={{ animation: 'spin 0.8s linear infinite' }} /> : <Wand2 size={14} />}
@@ -230,9 +230,9 @@ export default function CommunityDetailPage() {
               <button onClick={() => setShowCode((v) => !v)} style={{
                 display: 'flex', alignItems: 'center', gap: '6px',
                 padding: '8px 14px', border: '1px solid rgba(255,255,255,0.08)',
-                borderRadius: '10px', background: showCode ? 'rgba(192,122,88,0.12)' : 'rgba(255,255,255,0.02)',
-                color: showCode ? '#D68D6A' : '#94a3b8', cursor: 'pointer',
-                fontSize: '0.8rem', fontWeight: 600, fontFamily: "'Inter Tight', system-ui, sans-serif",
+                borderRadius: '10px', background: showCode ? 'rgba(169,165,243,0.12)' : 'rgba(255,255,255,0.02)',
+                color: showCode ? '#c4c1ff' : '#94a3b8', cursor: 'pointer',
+                fontSize: '0.8rem', fontWeight: 600, fontFamily: "'Inter', system-ui, sans-serif",
                 transition: 'all 0.2s',
               }}>
                 <Code2 size={14} /> {showCode ? 'Hide Code' : 'Show Code'}
@@ -240,9 +240,9 @@ export default function CommunityDetailPage() {
               <button onClick={handleCopy} style={{
                 display: 'flex', alignItems: 'center', gap: '6px',
                 padding: '8px 14px', border: '1px solid rgba(255,255,255,0.08)',
-                borderRadius: '10px', background: copied ? 'rgba(192,122,88,0.1)' : 'rgba(255,255,255,0.02)',
-                color: copied ? '#D68D6A' : '#94a3b8', cursor: 'pointer',
-                fontSize: '0.8rem', fontWeight: 600, fontFamily: "'Inter Tight', system-ui, sans-serif",
+                borderRadius: '10px', background: copied ? 'rgba(169,165,243,0.1)' : 'rgba(255,255,255,0.02)',
+                color: copied ? '#c4c1ff' : '#94a3b8', cursor: 'pointer',
+                fontSize: '0.8rem', fontWeight: 600, fontFamily: "'Inter', system-ui, sans-serif",
                 transition: 'all 0.2s',
               }}>
                 {copied ? <><Check size={14} /> Copied</> : <><Copy size={14} /> Copy Code</>}
@@ -328,7 +328,7 @@ export default function CommunityDetailPage() {
 
           {/* Live Preview */}
           <div style={{
-            background: '#15120F',
+            background: '#100c20',
             border: '1px solid rgba(255,255,255,0.06)',
             borderRadius: '14px',
             overflow: 'hidden',
@@ -344,7 +344,7 @@ export default function CommunityDetailPage() {
               background: 'rgba(255,255,255,0.02)',
               flexShrink: 0,
             }}>
-              <Eye size={14} style={{ color: '#C07A58' }} />
+              <Eye size={14} style={{ color: '#a9a5f3' }} />
               <span style={{ fontSize: '0.78rem', fontWeight: 600, color: '#f0f2f5' }}>Live Preview</span>
               <span style={{ marginLeft: 'auto', fontSize: '0.68rem', color: '#6b7280' }}>
                 {component.code.trim().startsWith('<') ? 'HTML App' : 'React / TSX'}

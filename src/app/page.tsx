@@ -3,671 +3,811 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowRight, Sliders, Code2, Sparkles, Layers } from 'lucide-react'
 import { safeGetUser, StoredUser } from '@/lib/storage'
 
-const SHOWCASE = [
+const STACK_PARTNERS = [
   {
-    num: '01 / 04',
-    title: 'Cliffside\nStudio',
-    tag: 'REACT TSX · 0-TOKEN EDIT',
-    metric: '1.2s',
-    metricLabel: 'Average first render',
-    desc: 'Structured React components with adaptive palettes, glass surfaces, and instant sandboxed live preview.',
+    name: 'react 18',
+    icon: (
+      <svg width="36" height="36" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+        <path d="M24 6L12 24h9l-3 14 14-18h-9l1-14z" fill="#eceaf4" />
+        <path d="M30 10L22 22h6l-2 10 9-12h-6l1-10z" fill="#eceaf4" opacity="0.65" />
+      </svg>
+    ),
   },
   {
-    num: '02 / 04',
-    title: 'Telemetry\nConsole',
-    tag: 'DASHBOARD · INTERACTIVE',
-    metric: '17',
-    metricLabel: 'Built-in UI primitives',
-    desc: 'KPI grids, charts, sortable tables, and slide-over modals wired together from a single natural-language brief.',
+    name: 'next.js',
+    icon: (
+      <svg width="36" height="36" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+        <path d="M33 15A13 13 0 1 0 33 29" stroke="#eceaf4" strokeWidth="4.2" strokeLinecap="round" />
+        <path d="M28 18A7 7 0 1 0 28 26" stroke="#eceaf4" strokeWidth="4.2" strokeLinecap="round" />
+      </svg>
+    ),
   },
   {
-    num: '03 / 04',
-    title: 'Standalone\nHTML App',
-    tag: 'FULL APP · OFFLINE READY',
-    metric: '100%',
-    metricLabel: 'Self-contained export',
-    desc: 'Zero-dependency interactive web apps with local persistence, exported as clean HTML or a full Next.js project ZIP.',
+    name: 'ltnc 0-tok',
+    icon: (
+      <svg width="36" height="36" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+        <circle cx="22" cy="11" r="7" fill="#eceaf4" />
+        <circle cx="22" cy="33" r="7" fill="#eceaf4" />
+        <circle cx="11" cy="22" r="7" fill="#eceaf4" />
+        <circle cx="33" cy="22" r="7" fill="#eceaf4" />
+        <rect x="17" y="17" width="10" height="10" fill="#100c20" />
+      </svg>
+    ),
   },
   {
-    num: '04 / 04',
-    title: 'Community\nRemixes',
-    tag: 'SHARED · PROMPT SYNTHESIS',
-    metric: '0 tok',
-    metricLabel: 'Visual palette & copy edits',
-    desc: 'Preview community builds in an isolated sandbox, inspect syntax-highlighted code, or generate a reusable AI prompt.',
+    name: 'sandbox',
+    icon: (
+      <svg width="36" height="36" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+        <path d="M22 7L38 35H6L22 7z" fill="#eceaf4" />
+        <path d="M22 18L30 35H14L22 18z" fill="#100c20" opacity="0.7" />
+      </svg>
+    ),
+  },
+  {
+    name: 'supabase',
+    icon: (
+      <svg width="36" height="36" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+        <polygon points="22,6 36,14 36,30 22,38 8,30 8,14" stroke="#eceaf4" strokeWidth="4.2" fill="none" />
+        <circle cx="22" cy="22" r="5" fill="#eceaf4" />
+      </svg>
+    ),
   },
 ]
 
-const STAGES = [
+const SERVICES = [
   {
-    badge: '01',
-    label: 'Stage / Intent',
-    title: ['It starts in plain', 'language, not boilerplate.'],
-    desc: 'Describe the product, mood, and interactions. The planner selects the layout and adaptive color system before a single line of JSX is written.',
-    bullets: ['Intent & layout planning', 'Adaptive domain palette', 'Zero-config setup'],
-    previewTitle: 'Intent → Blueprint',
-    previewSub: 'Structured layout & component graph',
+    num: '/01',
+    title: 'Always-on studio',
+    desc: 'Describe any interface in plain English and watch it render in an isolated sandbox.',
+    icon: (
+      <svg width="110" height="110" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+        <circle cx="60" cy="60" r="46" stroke="currentColor" strokeOpacity="0.22" strokeWidth="1.5" />
+        <circle cx="60" cy="60" r="30" stroke="#a9a5f3" strokeWidth="2" strokeDasharray="6 6" />
+        <path d="M60 22C74 22 86 30 92 42L60 60V22Z" fill="#a9a5f3" fillOpacity="0.4" />
+        <circle cx="60" cy="60" r="8" fill="#f8ec9e" />
+      </svg>
+    ),
   },
   {
-    badge: '02',
-    label: 'Stage / Build',
-    title: ['Clean TSX & HTML,', 'rendered in a true sandbox.'],
-    desc: 'Every generated interface compiles in-browser inside an isolated opaque-origin sandbox with instant error boundaries and version snapshots.',
-    bullets: ['Isolated iframe sandbox', 'Auto-saved version history', 'Instant rollback'],
-    previewTitle: 'Live Sandboxed Preview',
-    previewSub: 'React 18 + local runtime',
+    num: '/02',
+    title: 'Visual edit\non autopilot',
+    desc: 'Swap palettes, tune surface radius, and edit copy directly without burning AI tokens.',
+    icon: (
+      <svg width="110" height="110" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+        <rect x="26" y="28" width="68" height="20" rx="6" fill="#a9a5f3" fillOpacity="0.35" stroke="#a9a5f3" strokeWidth="1.5" />
+        <rect x="26" y="54" width="68" height="20" rx="6" fill="#9898ea" fillOpacity="0.45" stroke="#c4c1ff" strokeWidth="1.5" />
+        <rect x="26" y="80" width="68" height="16" rx="6" fill="#f8ec9e" fillOpacity="0.85" />
+        <circle cx="80" cy="38" r="3.5" fill="#f8ec9e" />
+        <circle cx="80" cy="64" r="3.5" fill="#f8ec9e" />
+      </svg>
+    ),
   },
   {
-    badge: '03',
-    label: 'Stage / Control',
-    title: ['Refine visually,', 'without burning tokens.'],
-    desc: 'Switch to Visual Edit to swap accent palettes, tune surface radius, and rewrite headings or button labels deterministically with zero AI tokens.',
-    bullets: ['0-token palette & radius', 'Direct copy editor', 'Targeted line-hint AI edits'],
-    previewTitle: 'LTNC Visual Control',
-    previewSub: '0 AI tokens consumed',
-  },
-  {
-    badge: '04',
-    label: 'Stage / Handover',
-    title: ['Done means', 'ready to ship.'],
-    desc: 'Inspect syntax-highlighted source, download a complete Next.js ZIP bundle, or publish directly to the community gallery.',
-    bullets: ['One-click ZIP export', 'Community prompt generator', 'Production Postgres sync'],
-    previewTitle: 'Export & Community',
-    previewSub: 'Full ownership of your code',
+    num: '/03',
+    title: 'One-click export',
+    desc: 'Inspect syntax-highlighted TSX, generate reusable prompts, or download a Next.js ZIP.',
+    icon: (
+      <svg width="110" height="110" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+        <path d="M60 18L94 32V58C94 80 79 97 60 104C41 97 26 80 26 58V32L60 18Z" fill="#a9a5f3" fillOpacity="0.28" stroke="#c4c1ff" strokeWidth="2" />
+        <path d="M46 60L56 70L76 48" stroke="#f8ec9e" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    ),
   },
 ]
+
+function ArrowIcon({ color = 'currentColor', size = 13 }: { color?: string; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M5 12h13M13 6l6 6-6 6" stroke={color} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
 
 export default function LandingPage() {
   const router = useRouter()
-  const [mounted, setMounted] = useState(false)
   const [user, setUser] = useState<StoredUser | null>(null)
-  const [activeStage, setActiveStage] = useState(0)
-  const [blueprintMode, setBlueprintMode] = useState<'sketch' | 'finished'>('finished')
+  const [ltncOn, setLtncOn] = useState(true)
+  const [activeCard, setActiveCard] = useState<number | null>(null)
 
   useEffect(() => {
-    setMounted(true)
     const u = safeGetUser()
     if (u) setUser(u)
   }, [])
 
-  const currentStage = STAGES[activeStage]
+  const goStudio = () => router.push(user ? '/dashboard' : '/signup')
 
   return (
-    <div style={{
-      minHeight: '100vh',
-      background: '#15120F',
-      color: '#F2EEE8',
-      fontFamily: "'Inter Tight', system-ui, -apple-system, sans-serif",
-      overflowX: 'hidden',
-    }}>
-      {/* FLOATING PILL NAV */}
-      <nav style={{
-        position: 'fixed',
-        top: 18,
-        left: '50%',
-        transform: 'translateX(-50%)',
-        zIndex: 50,
-        display: 'flex',
-        alignItems: 'center',
-        gap: 4,
-        background: 'rgba(30, 25, 21, 0.94)',
-        border: '1px solid rgba(242, 238, 232, 0.14)',
-        borderRadius: 999,
-        padding: '5px 5px 5px 16px',
-        color: '#F2EEE8',
-        fontSize: '12.5px',
-        whiteSpace: 'nowrap',
-        backdropFilter: 'blur(14px)',
-        boxShadow: '0 12px 36px rgba(0,0,0,0.28)',
-      }}>
-        <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginRight: 12, fontWeight: 700, letterSpacing: '-0.02em' }}>
-          <svg width="24" height="14" viewBox="0 0 26 14" fill="none" aria-hidden="true">
-            <path d="M1 9c3-5 5-5 8 0s5 5 8 0 5-5 8 0" stroke="#C07A58" strokeWidth="1.8" strokeLinecap="round" />
-          </svg>
-          <span>SimplyUI</span>
+    <div id="top" className="nw-page">
+      <style>{`
+        .nw-page {
+          min-height: 100vh;
+          background: #fcfcfc;
+          color: #141123;
+          font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+          padding: 10px 15px 15px;
+          -webkit-font-smoothing: antialiased;
+        }
+        .nw-frame {
+          position: relative;
+          background: #100c20;
+          border-radius: 30px;
+          padding: 26px 32px 35px;
+          min-height: 760px;
+          display: flex;
+          flex-direction: column;
+        }
+        .nw-stage {
+          position: relative;
+          flex: 1;
+          background: #e8e8e8;
+          border-radius: 34px;
+          overflow: hidden;
+          display: grid;
+          grid-template-columns: 1.05fr 0.95fr;
+          align-items: center;
+          padding: 110px 56px 90px;
+          gap: 32px;
+        }
+        /* Notched cut-out tabs */
+        .nw-tab-tl {
+          position: absolute;
+          top: 26px;
+          left: 32px;
+          z-index: 4;
+          background: #100c20;
+          height: 84px;
+          padding: 0 28px 0 18px;
+          border-bottom-right-radius: 38px;
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          color: #ffffff;
+          text-decoration: none;
+        }
+        .nw-tab-tr {
+          position: absolute;
+          top: 26px;
+          right: 32px;
+          z-index: 4;
+          background: #100c20;
+          height: 84px;
+          padding: 0 18px 0 28px;
+          border-bottom-left-radius: 38px;
+          display: flex;
+          align-items: center;
+          gap: 14px;
+        }
+        .nw-tab-bl {
+          position: absolute;
+          bottom: 35px;
+          left: 32px;
+          z-index: 4;
+          background: #100c20;
+          height: 60px;
+          padding: 0 26px 0 20px;
+          border-top-right-radius: 36px;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+        }
+        .nw-nav-pill {
+          position: absolute;
+          top: 46px;
+          left: 50%;
+          transform: translateX(-50%);
+          z-index: 4;
+          height: 46px;
+          padding: 0 24px;
+          border: 1px solid #141123;
+          border-radius: 999px;
+          display: flex;
+          align-items: center;
+          gap: 28px;
+          font-size: 14.5px;
+          color: #141123;
+          background: rgba(232,232,232,0.85);
+          backdrop-filter: blur(8px);
+          white-space: nowrap;
+        }
+        .nw-nav-pill a {
+          color: #141123;
+          text-decoration: none;
+          transition: opacity 0.25s;
+        }
+        .nw-nav-pill a:hover { opacity: 0.55; }
+
+        /* Velvet & ceramic sculpture */
+        .nw-sculpture {
+          position: relative;
+          height: 460px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        .nw-velvet {
+          position: absolute;
+          width: 410px;
+          height: 410px;
+          border-radius: 44% 56% 52% 48% / 46% 42% 58% 54%;
+          background: radial-gradient(circle at 30% 30%, #f8ec9e 0%, #a9a5f3 38%, #6b66d4 72%, #1c1636 100%);
+          filter: blur(0.5px);
+          box-shadow: inset 0 18px 40px rgba(255,255,255,0.45), 0 36px 80px rgba(20,17,35,0.22);
+          transition: transform 0.8s cubic-bezier(.2,.8,.2,1), border-radius 0.8s;
+          animation: nwFloat 7s ease-in-out infinite;
+        }
+        .nw-velvet-2 {
+          position: absolute;
+          width: 350px;
+          height: 350px;
+          border-radius: 58% 42% 46% 54% / 52% 58% 42% 48%;
+          background: linear-gradient(145deg, rgba(169,165,243,0.85), rgba(152,152,234,0.65), rgba(248,236,158,0.55));
+          box-shadow: inset 0 10px 30px rgba(255,255,255,0.5);
+          animation: nwFloatRev 9s ease-in-out infinite;
+        }
+        .nw-shield {
+          position: relative;
+          z-index: 2;
+          width: 196px;
+          height: 224px;
+          border-radius: 36px 36px 96px 96px;
+          background: linear-gradient(165deg, #ffffff 0%, #f1f0f5 62%, #d8d6e4 100%);
+          box-shadow: 0 28px 60px rgba(16,12,32,0.28), inset 0 4px 12px rgba(255,255,255,0.95);
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 10px;
+          color: #141123;
+          transition: transform 0.5s;
+        }
+        @keyframes nwFloat {
+          0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+          50% { transform: translateY(-10px) rotate(3deg) scale(1.02); }
+        }
+        @keyframes nwFloatRev {
+          0%, 100% { transform: translateY(4px) rotate(0deg); }
+          50% { transform: translateY(-8px) rotate(-4deg); }
+        }
+
+        /* Panels 2 & 3 */
+        .nw-panel {
+          position: relative;
+          margin-top: 15px;
+          background: #100c20;
+          border-radius: 30px;
+          color: #ffffff;
+          padding: 64px 66px 70px;
+          overflow: hidden;
+        }
+        .nw-marquee-wrap {
+          margin: 56px -66px 0;
+          overflow: hidden;
+        }
+        .nw-marquee-track {
+          display: flex;
+          gap: 22px;
+          width: max-content;
+          animation: nwMarquee 26s linear infinite;
+        }
+        .nw-marquee-wrap:hover .nw-marquee-track {
+          animation-play-state: paused;
+        }
+        @keyframes nwMarquee {
+          0% { transform: translateX(0); }
+          100% { transform: translateX(-50%); }
+        }
+        .nw-partner-card {
+          width: 260px;
+          height: 170px;
+          border: 1.5px solid rgba(255,255,255,0.45);
+          border-radius: 16px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 12px;
+          font-size: 32px;
+          font-weight: 500;
+          letter-spacing: -0.02em;
+          color: #eceaf4;
+          flex-shrink: 0;
+        }
+
+        /* Service Cards */
+        .nw-cards-grid {
+          margin-top: 52px;
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 28px;
+        }
+        .nw-card {
+          position: relative;
+          aspect-ratio: 418 / 480;
+          border-radius: 22px;
+          cursor: pointer;
+          overflow: hidden;
+          outline: none;
+        }
+        .nw-face {
+          position: absolute;
+          inset: 0;
+          border-radius: 22px;
+          padding: 28px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: space-between;
+          text-align: center;
+          transition: opacity 0.55s cubic-bezier(.2,.8,.2,1);
+        }
+        .nw-face-dark {
+          border: 1px solid rgba(196,193,255,0.5);
+          background: transparent;
+          color: #ffffff;
+          opacity: 1;
+        }
+        .nw-face-butter {
+          background: #f8ec9e;
+          color: #141123;
+          opacity: 0;
+        }
+        .nw-card:hover .nw-face-dark,
+        .nw-card.is-on .nw-face-dark { opacity: 0; }
+        .nw-card:hover .nw-face-butter,
+        .nw-card.is-on .nw-face-butter { opacity: 1; }
+
+        .nw-num-tab {
+          position: absolute;
+          top: -1px;
+          left: -1px;
+          width: 84px;
+          height: 52px;
+          border-bottom-right-radius: 18px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 20px;
+          letter-spacing: -0.02em;
+          font-weight: 500;
+        }
+
+        @media (max-width: 900px) {
+          .nw-page { padding: 6px; }
+          .nw-frame { padding: 14px; min-height: auto; border-radius: 24px; }
+          .nw-stage {
+            grid-template-columns: 1fr;
+            padding: 130px 22px 96px;
+            border-radius: 24px;
+          }
+          .nw-tab-tl { top: 14px; left: 14px; height: 58px; padding: 0 18px 0 14px; border-bottom-right-radius: 24px; }
+          .nw-tab-tr { top: 14px; right: 14px; height: 58px; padding: 0 14px 0 18px; border-bottom-left-radius: 24px; }
+          .nw-tab-bl { bottom: 14px; left: 14px; height: 50px; border-top-right-radius: 24px; }
+          .nw-nav-pill { display: none; }
+          .nw-sculpture { height: 300px; order: 2; }
+          .nw-velvet { width: 260px; height: 260px; }
+          .nw-velvet-2 { width: 220px; height: 220px; }
+          .nw-shield { width: 150px; height: 170px; }
+          .nw-panel { padding: 42px 22px; border-radius: 24px; }
+          .nw-marquee-wrap { margin: 36px -22px 0; }
+          .nw-cards-grid { grid-template-columns: 1fr; }
+        }
+      `}</style>
+
+      {/* SECTION 1: NOTCHED HERO */}
+      <header className="nw-frame">
+        {/* Top-Left Logo Notch */}
+        <Link href="#top" className="nw-tab-tl">
+          <span style={{
+            width: 34,
+            height: 34,
+            borderRadius: 9,
+            border: '1.6px solid #ffffff',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5z" fill="#ffffff" />
+            </svg>
+          </span>
+          <span style={{ fontSize: 20, fontWeight: 500, letterSpacing: '0.01em' }}>SIMPLYUI</span>
         </Link>
-        <a href="#process" style={{ padding: '7px 12px', opacity: 0.82, fontWeight: 500 }}>Process</a>
-        <a href="#proof" style={{ padding: '7px 12px', opacity: 0.82, fontWeight: 500 }}>Architecture</a>
-        <a href="#gallery" style={{ padding: '7px 12px', opacity: 0.82, fontWeight: 500 }}>Showcase</a>
-        <Link href="/community" style={{ padding: '7px 12px', opacity: 0.82, fontWeight: 500 }}>Community</Link>
-        <button
-          onClick={() => router.push(user ? '/dashboard' : '/signup')}
-          style={{
-            marginLeft: 6,
-            background: '#F2EEE8',
-            color: '#2A211B',
-            border: 'none',
+
+        {/* Top-Center Nav Pill on Stage */}
+        <nav aria-label="Main" className="nw-nav-pill">
+          <a href="#services">Services</a>
+          <a href="#partners">Stack</a>
+          <Link href="/community">Community</Link>
+          <Link href={user ? '/dashboard' : '/login'}>{user ? 'Dashboard' : 'Sign in'}</Link>
+        </nav>
+
+        {/* Top-Right CTA Notch */}
+        <div className="nw-tab-tr">
+          <span style={{
+            height: 40,
+            padding: '0 16px',
             borderRadius: 999,
-            padding: '7px 15px',
-            fontWeight: 600,
-            fontSize: '12.5px',
-            cursor: 'pointer',
-          }}
-        >
-          {user ? 'Open Studio' : 'Get started'}
-        </button>
-      </nav>
-
-      {/* HERO (WARM SAND) */}
-      <section style={{
-        background: 'radial-gradient(ellipse 70% 60% at 80% 35%, rgba(192,122,88,0.16), transparent 65%), #EDE3D8',
-        color: '#2A211B',
-        minHeight: '94vh',
-        padding: '130px clamp(24px, 6.5vw, 100px) 84px',
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-        alignItems: 'center',
-        gap: '48px',
-      }}>
-        <div style={{
-          maxWidth: 560,
-          opacity: mounted ? 1 : 0,
-          transform: mounted ? 'none' : 'translateY(14px)',
-          transition: 'opacity 0.6s cubic-bezier(.2,.8,.2,1), transform 0.6s cubic-bezier(.2,.8,.2,1)',
-        }}>
-          <div style={{
-            fontSize: 11,
-            letterSpacing: '0.28em',
-            textTransform: 'uppercase',
-            color: '#C07A58',
-            fontWeight: 600,
-            marginBottom: 22,
-          }}>
-            AI-Powered Architectural UI Studio
-          </div>
-
-          <h1 style={{
-            fontSize: 'clamp(42px, 5.2vw, 72px)',
-            fontWeight: 300,
-            lineHeight: 1.06,
-            letterSpacing: '-0.03em',
-            marginBottom: 28,
-          }}>
-            <span style={{ display: 'block', color: '#8B7F74' }}>Sketched in words,</span>
-            <span style={{ display: 'block', color: '#2A211B', fontWeight: 500 }}>and built to ship —</span>
-          </h1>
-
-          <p style={{
-            fontSize: '15.5px',
-            lineHeight: 1.65,
-            color: '#6F645B',
-            maxWidth: 410,
-            marginBottom: 36,
-          }}>
-            Describe an interface in plain English. SimplyUI plans the layout, renders it in an isolated sandbox, and lets you refine colors and copy with zero AI tokens.
-          </p>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: 22, flexWrap: 'wrap' }}>
-            <button
-              onClick={() => router.push(user ? '/dashboard' : '/signup')}
-              style={{
-                background: '#2A211B',
-                color: '#EDE3D8',
-                border: 'none',
-                borderRadius: 999,
-                padding: '13px 26px',
-                fontSize: '14px',
-                fontWeight: 500,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                cursor: 'pointer',
-                boxShadow: '0 10px 28px rgba(42,33,27,0.18)',
-              }}
-            >
-              {user ? 'Open workspace' : 'Start building'} <ArrowRight size={15} />
-            </button>
-            <Link href="/community" style={{
-              fontSize: '14px',
-              color: '#6F645B',
-              fontWeight: 500,
-              borderBottom: '1px solid rgba(42,33,27,0.28)',
-              paddingBottom: 3,
-            }}>
-              See community work
-            </Link>
-          </div>
-        </div>
-
-        {/* Interactive Blueprint -> Finished Villa UI Card */}
-        <div style={{
-          background: blueprintMode === 'finished' ? '#15120F' : '#F4EDE4',
-          color: blueprintMode === 'finished' ? '#F2EEE8' : '#2A211B',
-          border: blueprintMode === 'finished' ? '1px solid rgba(42,33,27,0.25)' : '1px dashed rgba(42,33,27,0.28)',
-          borderRadius: 18,
-          padding: 24,
-          boxShadow: '0 30px 70px rgba(42,33,27,0.16)',
-          transition: 'all 0.45s cubic-bezier(.2,.8,.2,1)',
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-            <span style={{ fontSize: 11, letterSpacing: '0.24em', textTransform: 'uppercase', opacity: 0.65 }}>
-              {blueprintMode === 'finished' ? '02 / Rendered Surface' : '01 / Pencil Wireframe'}
-            </span>
-            <div style={{
-              display: 'inline-flex',
-              background: blueprintMode === 'finished' ? 'rgba(242,238,232,0.08)' : 'rgba(42,33,27,0.08)',
-              borderRadius: 999,
-              padding: 3,
-              gap: 3,
-            }}>
-              {(['sketch', 'finished'] as const).map(mode => (
-                <button
-                  key={mode}
-                  onClick={() => setBlueprintMode(mode)}
-                  style={{
-                    border: 'none',
-                    borderRadius: 999,
-                    padding: '5px 12px',
-                    fontSize: 11,
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    background: blueprintMode === mode ? '#C07A58' : 'transparent',
-                    color: blueprintMode === mode ? '#15120F' : 'inherit',
-                    transition: 'all 0.2s',
-                  }}
-                >
-                  {mode === 'sketch' ? 'Sketch' : 'Finished'}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Mini Architectural Preview */}
-          <div style={{
-            borderRadius: 12,
-            padding: 20,
-            background: blueprintMode === 'finished' ? 'rgba(242,238,232,0.03)' : 'transparent',
-            border: blueprintMode === 'finished' ? '1px solid rgba(242,238,232,0.10)' : '1px dashed rgba(42,33,27,0.22)',
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
-              <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: '-0.01em' }}>Saltline / Cliff House</span>
-              <span style={{
-                fontSize: 10,
-                padding: '3px 8px',
-                borderRadius: 4,
-                background: blueprintMode === 'finished' ? '#C07A58' : 'rgba(42,33,27,0.12)',
-                color: blueprintMode === 'finished' ? '#15120F' : '#2A211B',
-                fontWeight: 700,
-                letterSpacing: '0.12em',
-              }}>
-                {blueprintMode === 'finished' ? 'LIVE' : 'DRAFT'}
-              </span>
-            </div>
-            <div style={{
-              fontSize: 24,
-              fontWeight: 500,
-              letterSpacing: '-0.025em',
-              lineHeight: 1.15,
-              marginBottom: 14,
-            }}>
-              Warm stone, glass, and{' '}
-              <span style={{ color: '#C07A58' }}>zero-token</span> control.
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, marginTop: 18 }}>
-              {[
-                { k: 'Palette', v: 'Terracotta' },
-                { k: 'Tokens', v: '0 used' },
-                { k: 'Export', v: 'Next.js' },
-              ].map((cell, i) => (
-                <div key={i} style={{
-                  padding: '10px 12px',
-                  borderRadius: 8,
-                  border: blueprintMode === 'finished' ? '1px solid rgba(242,238,232,0.10)' : '1px dashed rgba(42,33,27,0.22)',
-                }}>
-                  <div style={{ fontSize: 10, opacity: 0.55, textTransform: 'uppercase', letterSpacing: '0.16em' }}>{cell.k}</div>
-                  <div style={{ fontSize: 13, fontWeight: 600, marginTop: 4 }}>{cell.v}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* PROOF SECTION (DARK #15120F) */}
-      <section id="proof" style={{ padding: '130px clamp(24px, 6.5vw, 100px) 48px', background: '#15120F' }}>
-        <div style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'flex-end',
-          flexWrap: 'wrap',
-          gap: 32,
-        }}>
-          <h2 style={{
-            fontSize: 'clamp(36px, 4.4vw, 64px)',
-            fontWeight: 400,
-            lineHeight: 1.05,
-            letterSpacing: '-0.03em',
-          }}>
-            <span style={{ display: 'block' }}>Designed in seconds,</span>
-            <span style={{ display: 'block', color: 'rgba(242,238,232,0.55)' }}>
-              and shipping <span style={{ color: '#C07A58' }}>today.</span>
-            </span>
-          </h2>
-          <p style={{
-            maxWidth: 360,
+            border: '1px solid rgba(255,255,255,0.35)',
+            color: '#ffffff',
             fontSize: 14,
-            lineHeight: 1.65,
-            color: 'rgba(242,238,232,0.6)',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 6,
           }}>
-            A studio built for speed without sacrificing craft — AI generates the structural foundation, and you control every detail visually.
-          </p>
-        </div>
-
-        {/* 4-Column Hairline Stats */}
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-          marginTop: 64,
-          border: '1px solid rgba(242,238,232,0.14)',
-          borderRadius: 12,
-          overflow: 'hidden',
-        }}>
-          {[
-            { val: '0-Token', lbl: 'Visual & copy edits' },
-            { val: '17+', lbl: 'UI primitives included' },
-            { val: '2 Modes', lbl: 'React TSX & HTML apps' },
-            { val: '100%', lbl: 'Exportable Next.js ZIP' },
-          ].map((st, idx) => (
-            <div key={idx} style={{
-              padding: '26px 28px',
-              borderLeft: idx > 0 ? '1px solid rgba(242,238,232,0.14)' : 'none',
-            }}>
-              <div style={{ fontSize: 30, fontWeight: 500, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' }}>
-                {st.val}
-              </div>
-              <div style={{
-                marginTop: 8,
-                fontSize: 10.5,
-                letterSpacing: '0.24em',
-                textTransform: 'uppercase',
-                color: 'rgba(242,238,232,0.5)',
-              }}>
-                {st.lbl}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* SHOWCASE GALLERY */}
-      <section id="gallery" style={{ padding: '96px clamp(24px, 6.5vw, 100px)', background: '#15120F' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 42, flexWrap: 'wrap', gap: 16 }}>
-          <div style={{ fontSize: 11, letterSpacing: '0.32em', textTransform: 'uppercase', color: 'rgba(242,238,232,0.62)' }}>
-            Selected Capabilities · 04
-          </div>
-          <Link href="/community" style={{
-            fontSize: 11,
-            letterSpacing: '0.24em',
-            textTransform: 'uppercase',
-            color: '#C07A58',
-            borderBottom: '1px solid rgba(192,122,88,0.45)',
-            paddingBottom: 4,
-          }}>
-            Explore Community →
-          </Link>
-        </div>
-
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-          gap: 20,
-        }}>
-          {SHOWCASE.map((item, idx) => (
-            <div key={idx} style={{
-              background: '#1D1916',
-              border: '1px solid rgba(242,238,232,0.10)',
-              borderRadius: 14,
-              padding: 28,
-              display: 'flex',
-              flexDirection: 'column',
-            }}>
-              <div style={{ fontSize: 11, letterSpacing: '0.32em', textTransform: 'uppercase', color: 'rgba(242,238,232,0.58)' }}>
-                {item.num}
-              </div>
-              <h3 style={{
-                fontSize: 34,
-                fontWeight: 500,
-                lineHeight: 1.0,
-                letterSpacing: '-0.02em',
-                textTransform: 'uppercase',
-                margin: '16px 0 22px',
-                whiteSpace: 'pre-line',
-              }}>
-                {item.title}
-              </h3>
-              <hr style={{ border: 'none', borderTop: '1px solid rgba(242,238,232,0.16)', marginBottom: 16 }} />
-              <div style={{ fontSize: 10.5, letterSpacing: '0.24em', textTransform: 'uppercase', color: 'rgba(242,238,232,0.5)' }}>
-                {item.metricLabel}
-              </div>
-              <div style={{ fontSize: 30, fontWeight: 400, color: '#C07A58', margin: '6px 0 14px', fontVariantNumeric: 'tabular-nums' }}>
-                {item.metric}
-              </div>
-              <p style={{ fontSize: 14, lineHeight: 1.6, color: 'rgba(242,238,232,0.66)', marginBottom: 24, flex: 1 }}>
-                {item.desc}
-              </p>
-              <Link href={user ? '/dashboard' : '/signup'} style={{
-                alignSelf: 'flex-start',
-                fontSize: 11,
-                letterSpacing: '0.24em',
-                textTransform: 'uppercase',
-                color: 'rgba(242,238,232,0.85)',
-                borderBottom: '1px solid rgba(242,238,232,0.38)',
-                paddingBottom: 4,
-              }}>
-                Try in studio →
-              </Link>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 4-STAGE PROCESS */}
-      <section id="process" style={{
-        background: '#15120F',
-        borderTop: '1px solid rgba(242,238,232,0.10)',
-        padding: '110px clamp(24px, 6.5vw, 100px)',
-      }}>
-        <div style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'flex-end',
-          flexWrap: 'wrap',
-          gap: 32,
-          marginBottom: 64,
-        }}>
-          <h2 style={{ fontSize: 'clamp(34px, 4.2vw, 60px)', fontWeight: 400, lineHeight: 1.06, letterSpacing: '-0.03em' }}>
-            <span style={{ display: 'block' }}>A prompt becomes a product,</span>
-            <span style={{ display: 'block', color: 'rgba(242,238,232,0.55)' }}>
-              one deliberate <span style={{ color: '#C07A58' }}>stage at a time.</span>
-            </span>
-          </h2>
-          <p style={{ maxWidth: 340, fontSize: 14, lineHeight: 1.65, color: 'rgba(242,238,232,0.6)' }}>
-            Select any stage to inspect how SimplyUI separates AI generation from deterministic visual control.
-          </p>
-        </div>
-
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-          gap: 40,
-          alignItems: 'start',
-        }}>
-          {/* Left stages */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            {STAGES.map((st, idx) => {
-              const active = idx === activeStage
-              return (
-                <button
-                  key={st.badge}
-                  onClick={() => setActiveStage(idx)}
-                  style={{
-                    textAlign: 'left',
-                    padding: '24px 26px',
-                    borderRadius: 14,
-                    border: active ? '1px solid rgba(192,122,88,0.45)' : '1px solid rgba(242,238,232,0.08)',
-                    background: active ? 'rgba(192,122,88,0.06)' : 'rgba(242,238,232,0.02)',
-                    color: '#F2EEE8',
-                    cursor: 'pointer',
-                    transition: 'all 0.25s',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
-                    <span style={{
-                      background: '#C07A58',
-                      color: '#15120F',
-                      fontWeight: 700,
-                      fontSize: 11,
-                      padding: '3px 7px',
-                      borderRadius: 3,
-                    }}>
-                      {st.badge}
-                    </span>
-                    <span style={{ fontSize: 11, letterSpacing: '0.26em', textTransform: 'uppercase', color: 'rgba(242,238,232,0.6)' }}>
-                      {st.label}
-                    </span>
-                  </div>
-                  <h3 style={{ fontSize: 28, fontWeight: 500, lineHeight: 1.1, letterSpacing: '-0.02em', marginBottom: 12 }}>
-                    {st.title[0]}<br />{st.title[1]}
-                  </h3>
-                  <p style={{ fontSize: 14, lineHeight: 1.6, color: 'rgba(242,238,232,0.66)', marginBottom: 14 }}>
-                    {st.desc}
-                  </p>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                    {st.bullets.map((b, bi) => (
-                      <div key={bi} style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 10,
-                        fontSize: 10.5,
-                        letterSpacing: '0.22em',
-                        textTransform: 'uppercase',
-                        color: 'rgba(242,238,232,0.75)',
-                      }}>
-                        <span style={{ width: 22, height: 1, background: '#C07A58', display: 'inline-block' }} />
-                        {b}
-                      </div>
-                    ))}
-                  </div>
-                </button>
-              )
-            })}
-          </div>
-
-          {/* Right sticky stage card */}
-          <div style={{
-            position: 'sticky',
-            top: 96,
-            background: '#1D1916',
-            border: '1px solid rgba(242,238,232,0.12)',
-            borderRadius: 16,
-            padding: 32,
-            minHeight: 360,
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{
-                background: 'rgba(21,18,15,0.85)',
-                border: '1px solid rgba(242,238,232,0.14)',
-                borderRadius: 8,
-                padding: '8px 14px',
-                fontSize: 10.5,
-                letterSpacing: '0.22em',
-                textTransform: 'uppercase',
-              }}>
-                {currentStage.label}
-              </span>
-              <span style={{ color: '#C07A58' }}>
-                {activeStage === 0 && <Sparkles size={20} />}
-                {activeStage === 1 && <Layers size={20} />}
-                {activeStage === 2 && <Sliders size={20} />}
-                {activeStage === 3 && <Code2 size={20} />}
-              </span>
-            </div>
-
-            <div style={{ margin: '36px 0' }}>
-              <div style={{ fontSize: 11, letterSpacing: '0.24em', textTransform: 'uppercase', color: '#C07A58', marginBottom: 10 }}>
-                Stage {currentStage.badge} / 04
-              </div>
-              <div style={{ fontSize: 32, fontWeight: 500, letterSpacing: '-0.025em', lineHeight: 1.12, marginBottom: 10 }}>
-                {currentStage.previewTitle}
-              </div>
-              <div style={{ fontSize: 14, color: 'rgba(242,238,232,0.65)' }}>
-                {currentStage.previewSub}
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', gap: 6 }}>
-              {STAGES.map((_, i) => (
-                <div key={i} style={{
-                  flex: 1,
-                  height: 3,
-                  borderRadius: 999,
-                  background: i <= activeStage ? '#C07A58' : 'rgba(242,238,232,0.12)',
-                  transition: 'background 0.25s',
-                }} />
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* WARM SAND STRIP */}
-      <div style={{ height: 14, background: '#EDE3D8' }} />
-
-      {/* CLOSING BAND */}
-      <section style={{
-        background: 'radial-gradient(ellipse 65% 70% at 75% 40%, rgba(192,122,88,0.18), transparent 65%), #1D1A1A',
-        padding: '110px clamp(24px, 6.5vw, 100px) 84px',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'flex-end',
-        flexWrap: 'wrap',
-        gap: 32,
-      }}>
-        <div>
-          <h2 style={{
-            fontSize: 'clamp(38px, 6vw, 86px)',
-            fontWeight: 500,
-            lineHeight: 0.98,
-            letterSpacing: '-0.03em',
-            textTransform: 'uppercase',
-            marginBottom: 28,
-          }}>
-            SimplyUI<br />Built to stay
-          </h2>
+            v2.0
+          </span>
           <button
-            onClick={() => router.push(user ? '/dashboard' : '/signup')}
+            onClick={goStudio}
             style={{
-              background: '#F2EEE8',
-              color: '#2A211B',
-              border: 'none',
+              height: 40,
+              padding: '0 18px 0 12px',
               borderRadius: 999,
-              padding: '13px 26px',
-              fontSize: 14,
-              fontWeight: 600,
+              border: '1.5px solid #ffffff',
+              background: 'transparent',
+              color: '#ffffff',
+              fontSize: 14.5,
+              fontWeight: 500,
               display: 'inline-flex',
               alignItems: 'center',
-              gap: 8,
+              gap: 10,
               cursor: 'pointer',
             }}
           >
-            {user ? 'Go to Studio' : 'Create free account'} <ArrowRight size={15} />
+            <span style={{
+              width: 23,
+              height: 23,
+              borderRadius: '50%',
+              background: '#ffffff',
+              color: '#141123',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
+              <ArrowIcon color="#141123" size={12} />
+            </span>
+            {user ? 'Open Studio' : "Let's Build"}
           </button>
         </div>
 
-        <div style={{ textAlign: 'right' }}>
-          <div style={{ fontSize: 40, fontWeight: 500, color: '#C07A58', fontVariantNumeric: 'tabular-nums' }}>0-Token</div>
-          <div style={{ fontSize: 10.5, letterSpacing: '0.26em', textTransform: 'uppercase', opacity: 0.7 }}>
-            Visual Control Studio
+        {/* Bottom-Left Mode Notch */}
+        <div className="nw-tab-bl" role="group" aria-label="0-Token Visual Mode">
+          <span style={{ fontSize: 16, color: '#c8c6d6', marginRight: 4 }}>0-Token mode</span>
+          <button
+            aria-pressed={ltncOn}
+            onClick={() => setLtncOn(true)}
+            style={{
+              height: 32,
+              padding: '0 14px',
+              borderRadius: 999,
+              border: ltncOn ? '1px solid #a9a5f3' : '1px solid rgba(255,255,255,0.5)',
+              background: ltncOn ? '#a9a5f3' : 'transparent',
+              color: ltncOn ? '#141123' : '#ffffff',
+              fontSize: 14.5,
+              fontWeight: 500,
+              cursor: 'pointer',
+              transition: 'all 0.3s',
+            }}
+          >
+            On
+          </button>
+          <button
+            aria-pressed={!ltncOn}
+            onClick={() => setLtncOn(false)}
+            style={{
+              height: 32,
+              padding: '0 14px',
+              borderRadius: 999,
+              border: !ltncOn ? '1px solid #a9a5f3' : '1px solid rgba(255,255,255,0.5)',
+              background: !ltncOn ? '#a9a5f3' : 'transparent',
+              color: !ltncOn ? '#141123' : '#ffffff',
+              fontSize: 14.5,
+              fontWeight: 500,
+              cursor: 'pointer',
+              transition: 'all 0.3s',
+            }}
+          >
+            Off
+          </button>
+        </div>
+
+        {/* PALE GREY STAGE */}
+        <div className="nw-stage">
+          {/* Left: Velvet & Ceramic Sculpture */}
+          <div className="nw-sculpture" aria-hidden="true">
+            <div
+              className="nw-velvet"
+              style={{
+                animationPlayState: ltncOn ? 'running' : 'paused',
+              }}
+            />
+            <div
+              className="nw-velvet-2"
+              style={{
+                animationPlayState: ltncOn ? 'running' : 'paused',
+              }}
+            />
+            <div className="nw-shield" style={{ transform: ltncOn ? 'translateY(-4px)' : 'none' }}>
+              <svg width="46" height="46" viewBox="0 0 24 24" fill="none">
+                <path d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5z" fill="#141123" />
+              </svg>
+              <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#5d5b66' }}>
+                {ltncOn ? 'LTNC Active' : 'Paused'}
+              </span>
+            </div>
           </div>
-          <div style={{ marginTop: 20, fontSize: 12, color: 'rgba(242,238,232,0.45)' }}>
-            © 2026 SimplyUI
+
+          {/* Right: Copy Block */}
+          <div style={{ position: 'relative', zIndex: 3, maxWidth: 600 }}>
+            <h1
+              aria-label="Calm Creation for Busy Teams."
+              style={{
+                fontSize: 'clamp(40px, 4.9vw, 72px)',
+                fontWeight: 400,
+                lineHeight: 1.12,
+                letterSpacing: '-0.05em',
+                color: '#141123',
+                margin: 0,
+              }}
+            >
+              <span style={{ display: 'block' }}>Calm Creation</span>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'nowrap' }}>
+                {/* 3-Slab Isometric Layers Icon */}
+                <svg width="56" height="60" viewBox="0 0 75 80" fill="none" style={{ flexShrink: 0, marginTop: 4 }} aria-hidden="true">
+                  <defs>
+                    <linearGradient id="slab1" x1="2" y1="44" x2="73" y2="72" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stopColor="#fbf3b8" />
+                      <stop offset="100%" stopColor="#efdc84" />
+                    </linearGradient>
+                    <linearGradient id="slab2" x1="2" y1="28" x2="73" y2="56" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stopColor="#8c87ec" />
+                      <stop offset="100%" stopColor="#6b66d4" />
+                    </linearGradient>
+                    <linearGradient id="slab3" x1="2" y1="8" x2="73" y2="36" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stopColor="#c4c1fb" />
+                      <stop offset="100%" stopColor="#9e99f0" />
+                    </linearGradient>
+                  </defs>
+                  <polygon points="37.5,44 73,58 37.5,72 2,58" fill="url(#slab1)" />
+                  <polygon points="37.5,28 73,42 37.5,56 2,42" fill="url(#slab2)" />
+                  <polygon points="37.5,8 73,22 37.5,36 2,22" fill="url(#slab3)" />
+                </svg>
+                <span>for Busy Teams.</span>
+              </span>
+            </h1>
+
+            <button
+              onClick={goStudio}
+              style={{
+                marginTop: 52,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 14,
+                background: 'none',
+                border: 'none',
+                padding: 0,
+                fontSize: 18,
+                fontWeight: 500,
+                color: '#141123',
+                cursor: 'pointer',
+              }}
+            >
+              <span style={{
+                width: 28,
+                height: 28,
+                borderRadius: '50%',
+                background: '#141123',
+                color: '#ffffff',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}>
+                <ArrowIcon color="#ffffff" size={13} />
+              </span>
+              <span>{user ? 'Open Workspace' : 'Start Building'}</span>
+              <span style={{ width: 180, height: 1, background: 'rgba(20,17,35,0.22)', marginLeft: 12 }} />
+            </button>
+
+            <div style={{ width: 'min(455px, 100%)', height: 1, background: 'rgba(20,17,35,0.42)', marginTop: 14 }} />
+
+            <p style={{
+              marginTop: 18,
+              maxWidth: 428,
+              fontSize: 19,
+              lineHeight: 1.42,
+              letterSpacing: '-0.01em',
+              color: '#5d5b66',
+            }}>
+              SimplyUI helps modern teams go from plain English to sandboxed React &amp; HTML apps with zero-token visual control.
+            </p>
           </div>
+        </div>
+      </header>
+
+      {/* SECTION 2: BUILT FOR SPEED + MARQUEE */}
+      <section id="partners" className="nw-panel">
+        <h2 style={{
+          fontSize: 'clamp(36px, 5vw, 76px)',
+          fontWeight: 400,
+          lineHeight: 1.12,
+          letterSpacing: '-0.04em',
+          margin: 0,
+        }}>
+          Built for Speed
+        </h2>
+        <div style={{ height: 1, background: 'rgba(255,255,255,0.26)', margin: '22px 0 26px' }} />
+        <p style={{
+          maxWidth: 548,
+          fontSize: 20,
+          lineHeight: 1.38,
+          letterSpacing: '-0.01em',
+          color: '#b7b5c6',
+          margin: 0,
+        }}>
+          We pair deterministic visual editing with isolated browser sandboxes so teams build stronger, cleaner interfaces without wasting tokens on micro-edits.
+        </p>
+        <Link
+          href="/community"
+          style={{
+            marginTop: 34,
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 14,
+            fontSize: 20,
+            color: '#ffffff',
+            textDecoration: 'none',
+          }}
+        >
+          <span style={{
+            width: 30,
+            height: 30,
+            borderRadius: '50%',
+            background: '#ffffff',
+            color: '#141123',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}>
+            <ArrowIcon color="#141123" size={14} />
+          </span>
+          Explore Community
+        </Link>
+
+        <div className="nw-marquee-wrap">
+          <div className="nw-marquee-track">
+            {[...STACK_PARTNERS, ...STACK_PARTNERS, ...STACK_PARTNERS, ...STACK_PARTNERS].map((p, idx) => (
+              <div key={idx} className="nw-partner-card" aria-hidden={idx >= STACK_PARTNERS.length}>
+                {p.icon}
+                <span>{p.name}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 3: SERVICES (BUTTER HOVER CARDS) */}
+      <section id="services" className="nw-panel" style={{ marginBottom: 0 }}>
+        <h2 style={{
+          fontSize: 'clamp(34px, 4.8vw, 74px)',
+          fontWeight: 400,
+          lineHeight: 1.12,
+          letterSpacing: '-0.04em',
+          margin: 0,
+        }}>
+          How can SimplyUI help?
+        </h2>
+        <div style={{ width: 'min(548px, 100%)', height: 1, background: 'rgba(255,255,255,0.26)', margin: '22px 0 26px' }} />
+        <p style={{
+          maxWidth: 548,
+          fontSize: 20,
+          lineHeight: 1.38,
+          letterSpacing: '-0.01em',
+          color: '#b7b5c6',
+          margin: 0,
+        }}>
+          From plain-English generation to 0-token visual edits, we give you the control to ship interfaces fast, remix community work, and own every line of code.
+        </p>
+        <button
+          onClick={goStudio}
+          style={{
+            marginTop: 30,
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 12,
+            background: 'none',
+            border: 'none',
+            padding: 0,
+            fontSize: 20,
+            color: '#ffffff',
+            cursor: 'pointer',
+          }}
+        >
+          <span style={{
+            width: 28,
+            height: 28,
+            borderRadius: '50%',
+            background: '#ffffff',
+            color: '#141123',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}>
+            <ArrowIcon color="#141123" size={13} />
+          </span>
+          {user ? 'Open Studio' : 'Get Started'}
+        </button>
+
+        <div className="nw-cards-grid">
+          {SERVICES.map((svc, idx) => {
+            const isOn = activeCard === idx
+            return (
+              <article
+                key={svc.num}
+                tabIndex={0}
+                className={`nw-card ${isOn ? 'is-on' : ''}`}
+                onClick={() => setActiveCard(isOn ? null : idx)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    setActiveCard(isOn ? null : idx)
+                  }
+                }}
+              >
+                {/* Dark Resting Face */}
+                <div className="nw-face nw-face-dark">
+                  <div className="nw-num-tab" style={{ borderRight: '1px solid rgba(196,193,255,0.5)', borderBottom: '1px solid rgba(196,193,255,0.5)', color: '#a9a5f3' }}>
+                    {svc.num}
+                  </div>
+                  <div style={{ marginTop: 44 }}>{svc.icon}</div>
+                  <div>
+                    <h3 style={{ fontSize: 26, fontWeight: 500, letterSpacing: '-0.04em', lineHeight: 1.18, margin: '0 0 18px', whiteSpace: 'pre-line' }}>
+                      {svc.title}
+                    </h3>
+                    <span
+                      onClick={(e) => { e.stopPropagation(); goStudio() }}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 10, color: '#a9a5f3', fontSize: 18, fontWeight: 500 }}
+                    >
+                      <span style={{
+                        width: 24, height: 24, borderRadius: '50%', background: '#a9a5f3',
+                        display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                      }}>
+                        <ArrowIcon color="#100c20" size={12} />
+                      </span>
+                      Learn more
+                    </span>
+                  </div>
+                </div>
+
+                {/* Butter Hover Face */}
+                <div className="nw-face nw-face-butter" aria-hidden={!isOn}>
+                  <div className="nw-num-tab" style={{ borderRight: '1px solid rgba(20,17,35,0.75)', borderBottom: '1px solid rgba(20,17,35,0.75)', color: '#141123' }}>
+                    {svc.num}
+                  </div>
+                  <div style={{ marginTop: 44, filter: 'contrast(1.15)' }}>{svc.icon}</div>
+                  <div>
+                    <h3 style={{ fontSize: 26, fontWeight: 500, letterSpacing: '-0.04em', lineHeight: 1.18, margin: '0 0 10px', whiteSpace: 'pre-line' }}>
+                      {svc.title}
+                    </h3>
+                    <p style={{ fontSize: 15, lineHeight: 1.45, color: '#141123', margin: '0 auto 16px', maxWidth: 280 }}>
+                      {svc.desc}
+                    </p>
+                    <span
+                      onClick={(e) => { e.stopPropagation(); goStudio() }}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 10, color: '#141123', fontSize: 18, fontWeight: 500 }}
+                    >
+                      <span style={{
+                        width: 24, height: 24, borderRadius: '50%', background: '#141123',
+                        display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                      }}>
+                        <ArrowIcon color="#f8ec9e" size={12} />
+                      </span>
+                      Open Studio
+                    </span>
+                  </div>
+                </div>
+              </article>
+            )
+          })}
         </div>
       </section>
     </div>

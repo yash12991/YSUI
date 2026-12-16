@@ -1,65 +1,67 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 :root {
-  /* ---- Color System: Architectural Sand, Obsidian & Terracotta ---- */
-  --sand: #EDE3D8;
-  --sand-light: #F4EDE4;
-  --ink: #2A211B;
-  --grey: #8E8277;
-  --acc: #C07A58;
-  --dark: #15120F;
-  --lt: #F2EEE8;
+  /* ---- Color System: Deep Indigo, Lilac & Butter ---- */
+  --page: #fcfcfc;
+  --frame: #100c20;
+  --stage: #e8e8e8;
+  --ink: #141123;
+  --lilac: #a9a5f3;
+  --indigo: #9898ea;
+  --butter: #f8ec9e;
+  --muted: #5d5b66;
+  --soft: #b7b5c6;
 
-  --color-bg-primary: #15120F;
-  --color-bg-secondary: #1B1714;
-  --color-bg-tertiary: #221D19;
-  --color-bg-elevated: #2A241F;
-  --color-bg-hover: #332B25;
-  --color-bg-glass: rgba(21, 18, 15, 0.86);
-  --color-bg-glass-light: rgba(242, 238, 232, 0.03);
-  --color-bg-glass-medium: rgba(242, 238, 232, 0.06);
-  --color-bg-card: rgba(29, 25, 22, 0.75);
-  --color-bg-card-hover: rgba(38, 32, 28, 0.88);
+  --color-bg-primary: #100c20;
+  --color-bg-secondary: #151129;
+  --color-bg-tertiary: #1c1636;
+  --color-bg-elevated: #231c42;
+  --color-bg-hover: #2b2350;
+  --color-bg-glass: rgba(16, 12, 32, 0.86);
+  --color-bg-glass-light: rgba(196, 193, 255, 0.04);
+  --color-bg-glass-medium: rgba(196, 193, 255, 0.08);
+  --color-bg-card: rgba(21, 17, 41, 0.78);
+  --color-bg-card-hover: rgba(31, 25, 58, 0.9);
 
   /* Text */
-  --color-text-primary: #F2EEE8;
-  --color-text-secondary: #A69B90;
-  --color-text-muted: #6E645C;
-  --color-text-accent: #D68D6A;
+  --color-text-primary: #f5f4fb;
+  --color-text-secondary: #b7b5c6;
+  --color-text-muted: #6e6a85;
+  --color-text-accent: #a9a5f3;
 
-  /* Accent: Terracotta / Warm Copper */
-  --color-accent-primary: #C07A58;
-  --color-accent-secondary: #A46243;
-  --color-accent-tertiary: #D68D6A;
-  --color-accent-bright: #E5A98A;
-  --color-accent-glow: rgba(192, 122, 88, 0.12);
-  --color-accent-glow-strong: rgba(192, 122, 88, 0.24);
-  --color-accent-surface: rgba(192, 122, 88, 0.08);
-  --color-accent-gradient: linear-gradient(135deg, #C07A58 0%, #A46243 100%);
-  --color-accent-gradient-soft: linear-gradient(135deg, rgba(192, 122, 88, 0.16) 0%, rgba(164, 98, 67, 0.08) 100%);
+  /* Accent: Lilac / Periwinkle */
+  --color-accent-primary: #a9a5f3;
+  --color-accent-secondary: #8580e0;
+  --color-accent-tertiary: #c4c1ff;
+  --color-accent-bright: #f8ec9e;
+  --color-accent-glow: rgba(169, 165, 243, 0.14);
+  --color-accent-glow-strong: rgba(169, 165, 243, 0.28);
+  --color-accent-surface: rgba(169, 165, 243, 0.08);
+  --color-accent-gradient: linear-gradient(135deg, #a9a5f3 0%, #8580e0 100%);
+  --color-accent-gradient-soft: linear-gradient(135deg, rgba(169, 165, 243, 0.16) 0%, rgba(133, 128, 224, 0.08) 100%);
 
-  /* Secondary Accent: Mist Slate */
-  --color-blue: #8FA3B0;
-  --color-blue-glow: rgba(143, 163, 176, 0.12);
+  /* Secondary Accent: Butter */
+  --color-blue: #f8ec9e;
+  --color-blue-glow: rgba(248, 236, 158, 0.12);
 
   /* Status */
-  --color-success: #7DA882;
-  --color-success-glow: rgba(125, 168, 130, 0.12);
-  --color-warning: #D99B52;
-  --color-warning-glow: rgba(217, 155, 82, 0.12);
-  --color-error: #D96B5C;
-  --color-error-glow: rgba(217, 107, 92, 0.12);
-  --color-info: #8FA3B0;
-  --color-info-glow: rgba(143, 163, 176, 0.12);
+  --color-success: #86efac;
+  --color-success-glow: rgba(134, 239, 172, 0.12);
+  --color-warning: #f8ec9e;
+  --color-warning-glow: rgba(248, 236, 158, 0.12);
+  --color-error: #fca5a5;
+  --color-error-glow: rgba(252, 165, 165, 0.12);
+  --color-info: #a9a5f3;
+  --color-info-glow: rgba(169, 165, 243, 0.12);
 
   /* Borders */
-  --color-border: rgba(242, 238, 232, 0.10);
-  --color-border-hover: rgba(242, 238, 232, 0.18);
-  --color-border-focus: rgba(192, 122, 88, 0.45);
-  --color-border-subtle: rgba(242, 238, 232, 0.05);
+  --color-border: rgba(196, 193, 255, 0.16);
+  --color-border-hover: rgba(196, 193, 255, 0.32);
+  --color-border-focus: rgba(169, 165, 243, 0.5);
+  --color-border-subtle: rgba(196, 193, 255, 0.08);
 
   /* Typography */
-  --font-sans: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
 
   /* Spacing */
