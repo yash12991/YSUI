@@ -1,20 +1,38 @@
 import { callGemini } from './geminiClient';
 import { callGroq } from './groqClient';
+import { callMistral } from './mistralClient';
 import { callOpenRouter, callMinimax, getLastProvider } from './openrouterClient';
 import { callOpencode } from './opencodeClient';
 
-type AIProvider = 'gemini' | 'groq' | 'openrouter' | 'minimax' | 'opencode';
+type AIProvider = 'gemini' | 'groq' | 'mistral' | 'openrouter' | 'minimax' | 'opencode';
 
-const DEFAULT_PROVIDER: AIProvider = (process.env.AI_PROVIDER as AIProvider) || 'groq';
+const DEFAULT_PROVIDER: AIProvider = (process.env.AI_PROVIDER as AIProvider) || 'gemini';
 
-export async function callAI(prompt: string, systemInstruction?: string, provider?: AIProvider): Promise<string> {
-    const selectedProvider = provider || DEFAULT_PROVIDER;
+function isConfigured(provider: AIProvider): boolean {
+    switch (provider) {
+        case 'gemini':
+            return !!process.env.GEMINI_API_KEY && !process.env.GEMINI_API_KEY.startsWith('your_');
+        case 'mistral':
+            return !!process.env.MISTRAL_API_KEY && !process.env.MISTRAL_API_KEY.startsWith('your_');
+        case 'groq':
+            return !!process.env.GROQ_API_KEY && !process.env.GROQ_API_KEY.startsWith('your_');
+        case 'openrouter':
+            return !!process.env.OPENROUTER_API_KEY && !process.env.OPENROUTER_API_KEY.startsWith('your_');
+        case 'minimax':
+            return !!process.env.OPENROUTER_API_KEY;
+        case 'opencode':
+            return false;
+    }
+}
 
-    switch (selectedProvider) {
+async function callSingleProvider(provider: AIProvider, prompt: string, systemInstruction?: string): Promise<string> {
+    switch (provider) {
         case 'groq':
             return await callGroq(prompt, systemInstruction);
         case 'gemini':
             return await callGemini(prompt, systemInstruction);
+        case 'mistral':
+            return await callMistral(prompt, systemInstruction);
         case 'openrouter':
             return await callOpenRouter(prompt, systemInstruction);
         case 'minimax':
@@ -22,8 +40,26 @@ export async function callAI(prompt: string, systemInstruction?: string, provide
         case 'opencode':
             return await callOpenCodeWithSystem(prompt, systemInstruction);
         default:
-            return await callGroq(prompt, systemInstruction);
+            return await callGemini(prompt, systemInstruction);
     }
+}
+
+export async function callAI(prompt: string, systemInstruction?: string, provider?: AIProvider): Promise<string> {
+    const primary = provider || DEFAULT_PROVIDER;
+    const candidates: AIProvider[] = [...new Set<AIProvider>([primary, 'gemini', 'mistral', 'groq', 'openrouter'])]
+        .filter((p) => p === primary || isConfigured(p));
+
+    let lastError: unknown;
+    for (const candidate of candidates) {
+        try {
+            return await callSingleProvider(candidate, prompt, systemInstruction);
+        } catch (err) {
+            lastError = err;
+            console.warn(`[AI] Provider "${candidate}" failed, trying next fallback...`, err instanceof Error ? err.message : err);
+        }
+    }
+
+    throw lastError;
 }
 
 async function callOpenCodeWithSystem(prompt: string, systemInstruction?: string): Promise<string> {
