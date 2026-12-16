@@ -1,10 +1,11 @@
 import { callGemini } from './geminiClient';
 import { callGroq } from './groqClient';
 import { callMistral } from './mistralClient';
+import { callSambaNova } from './sambanovaClient';
 import { callOpenRouter, callMinimax, getLastProvider } from './openrouterClient';
 import { callOpencode } from './opencodeClient';
 
-type AIProvider = 'gemini' | 'groq' | 'mistral' | 'openrouter' | 'minimax' | 'opencode';
+type AIProvider = 'gemini' | 'groq' | 'mistral' | 'sambanova' | 'openrouter' | 'minimax' | 'opencode';
 
 const DEFAULT_PROVIDER: AIProvider = (process.env.AI_PROVIDER as AIProvider) || 'gemini';
 
@@ -14,6 +15,8 @@ function isConfigured(provider: AIProvider): boolean {
             return !!process.env.GEMINI_API_KEY && !process.env.GEMINI_API_KEY.startsWith('your_');
         case 'mistral':
             return !!process.env.MISTRAL_API_KEY && !process.env.MISTRAL_API_KEY.startsWith('your_');
+        case 'sambanova':
+            return !!process.env.SAMBANOVA_API_KEY && !process.env.SAMBANOVA_API_KEY.startsWith('your_');
         case 'groq':
             return !!process.env.GROQ_API_KEY && !process.env.GROQ_API_KEY.startsWith('your_');
         case 'openrouter':
@@ -33,6 +36,8 @@ async function callSingleProvider(provider: AIProvider, prompt: string, systemIn
             return await callGemini(prompt, systemInstruction);
         case 'mistral':
             return await callMistral(prompt, systemInstruction);
+        case 'sambanova':
+            return await callSambaNova(prompt, systemInstruction);
         case 'openrouter':
             return await callOpenRouter(prompt, systemInstruction);
         case 'minimax':
@@ -46,7 +51,7 @@ async function callSingleProvider(provider: AIProvider, prompt: string, systemIn
 
 export async function callAI(prompt: string, systemInstruction?: string, provider?: AIProvider): Promise<string> {
     const primary = provider || DEFAULT_PROVIDER;
-    const candidates: AIProvider[] = [...new Set<AIProvider>([primary, 'gemini', 'mistral', 'groq', 'openrouter'])]
+    const candidates: AIProvider[] = [...new Set<AIProvider>([primary, 'gemini', 'sambanova', 'mistral', 'groq', 'openrouter'])]
         .filter((p) => p === primary || isConfigured(p));
 
     let lastError: unknown;
