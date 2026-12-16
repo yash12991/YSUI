@@ -25,7 +25,7 @@ const STACK_PARTNERS = [
     ),
   },
   {
-    name: 'ltnc 0-tok',
+    name: '0-tok edit',
     icon: (
       <svg width="36" height="36" viewBox="0 0 44 44" fill="none" aria-hidden="true">
         <circle cx="22" cy="11" r="7" fill="#eceaf4" />
@@ -108,7 +108,7 @@ function ArrowIcon({ color = 'currentColor', size = 13 }: { color?: string; size
 export default function LandingPage() {
   const router = useRouter()
   const [user, setUser] = useState<StoredUser | null>(null)
-  const [ltncOn, setLtncOn] = useState(true)
+  const [visualModeOn, setVisualModeOn] = useState(true)
   const [activeCard, setActiveCard] = useState<number | null>(null)
 
   useEffect(() => {
@@ -474,15 +474,15 @@ export default function LandingPage() {
         <div className="nw-tab-bl" role="group" aria-label="0-Token Visual Mode">
           <span style={{ fontSize: 16, color: '#c8c6d6', marginRight: 4 }}>0-Token mode</span>
           <button
-            aria-pressed={ltncOn}
-            onClick={() => setLtncOn(true)}
+            aria-pressed={visualModeOn}
+            onClick={() => setVisualModeOn(true)}
             style={{
               height: 32,
               padding: '0 14px',
               borderRadius: 999,
-              border: ltncOn ? '1px solid #a9a5f3' : '1px solid rgba(255,255,255,0.5)',
-              background: ltncOn ? '#a9a5f3' : 'transparent',
-              color: ltncOn ? '#141123' : '#ffffff',
+              border: visualModeOn ? '1px solid #a9a5f3' : '1px solid rgba(255,255,255,0.5)',
+              background: visualModeOn ? '#a9a5f3' : 'transparent',
+              color: visualModeOn ? '#141123' : '#ffffff',
               fontSize: 14.5,
               fontWeight: 500,
               cursor: 'pointer',
@@ -492,15 +492,15 @@ export default function LandingPage() {
             On
           </button>
           <button
-            aria-pressed={!ltncOn}
-            onClick={() => setLtncOn(false)}
+            aria-pressed={!visualModeOn}
+            onClick={() => setVisualModeOn(false)}
             style={{
               height: 32,
               padding: '0 14px',
               borderRadius: 999,
-              border: !ltncOn ? '1px solid #a9a5f3' : '1px solid rgba(255,255,255,0.5)',
-              background: !ltncOn ? '#a9a5f3' : 'transparent',
-              color: !ltncOn ? '#141123' : '#ffffff',
+              border: !visualModeOn ? '1px solid #a9a5f3' : '1px solid rgba(255,255,255,0.5)',
+              background: !visualModeOn ? '#a9a5f3' : 'transparent',
+              color: !visualModeOn ? '#141123' : '#ffffff',
               fontSize: 14.5,
               fontWeight: 500,
               cursor: 'pointer',
@@ -518,21 +518,21 @@ export default function LandingPage() {
             <div
               className="nw-velvet"
               style={{
-                animationPlayState: ltncOn ? 'running' : 'paused',
+                animationPlayState: visualModeOn ? 'running' : 'paused',
               }}
             />
             <div
               className="nw-velvet-2"
               style={{
-                animationPlayState: ltncOn ? 'running' : 'paused',
+                animationPlayState: visualModeOn ? 'running' : 'paused',
               }}
             />
-            <div className="nw-shield" style={{ transform: ltncOn ? 'translateY(-4px)' : 'none' }}>
+            <div className="nw-shield" style={{ transform: visualModeOn ? 'translateY(-4px)' : 'none' }}>
               <svg width="46" height="46" viewBox="0 0 24 24" fill="none">
                 <path d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5z" fill="#141123" />
               </svg>
               <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#5d5b66' }}>
-                {ltncOn ? 'LTNC Active' : 'Paused'}
+                {visualModeOn ? '0-Tok Active' : 'Paused'}
               </span>
             </div>
           </div>

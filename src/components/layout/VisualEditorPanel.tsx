@@ -9,7 +9,7 @@ import {
   applyThemePreset,
   applyBorderRadius,
   replaceTextSlot,
-} from '@/lib/ltnc/deterministicModify'
+} from '@/lib/visual/deterministicModify'
 
 interface VisualEditorPanelProps {
   code: string
@@ -73,7 +73,7 @@ export const VisualEditorPanel: React.FC<VisualEditorPanelProps> = ({ code, onAp
       flexDirection: 'column',
       gap: 22,
     }}>
-      {/* LTNC Header */}
+      {/* Visual Control Header */}
       <div style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         padding: '12px 14px', borderRadius: 12,
@@ -82,7 +82,7 @@ export const VisualEditorPanel: React.FC<VisualEditorPanelProps> = ({ code, onAp
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <Zap size={15} style={{ color: '#34d399' }} />
           <div>
-            <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#f8fafc' }}>LTNC Visual Control</div>
+            <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#f8fafc' }}>Direct Visual Control</div>
             <div style={{ fontSize: '0.7rem', color: '#94a3b8' }}>Direct edits run locally with 0 AI tokens</div>
           </div>
         </div>

@@ -89,7 +89,7 @@ export interface DeterministicModifyResult {
 }
 
 /**
- * LTNC Fast-Path: handle simple color/radius/text edits deterministically with 0 AI tokens.
+ * Fast-Path: handle simple color/radius/text edits deterministically with 0 AI tokens.
  */
 export function tryDeterministicModify(prompt: string, currentCode: string): DeterministicModifyResult {
   const lower = prompt.toLowerCase().trim()
@@ -126,7 +126,7 @@ export function tryDeterministicModify(prompt: string, currentCode: string): Det
             return {
               matched: true,
               code: updated,
-              summary: `⚡ 0-Token LTNC Edit: Switched accent palette to ${preset.name} (${preset.primary}).`,
+              summary: `⚡ 0-Token Edit: Switched accent palette to ${preset.name} (${preset.primary}).`,
             }
           }
         }
@@ -143,7 +143,7 @@ export function tryDeterministicModify(prompt: string, currentCode: string): Det
       return {
         matched: true,
         code: updated,
-        summary: `⚡ 0-Token LTNC Edit: Replaced "${fromText}" with "${toText}".`,
+        summary: `⚡ 0-Token Edit: Replaced "${fromText}" with "${toText}".`,
       }
     }
   }

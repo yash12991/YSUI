@@ -8,7 +8,7 @@
 import { ComponentType } from '@/types';
 import { callAI } from './aiProvider';
 import { getComponentDescriptions } from '../validation';
-import { locateModificationTargets } from '../ltnc/deterministicModify';
+import { locateModificationTargets } from '../visual/deterministicModify';
 
 // ---- PROMPT TEMPLATE ----
 

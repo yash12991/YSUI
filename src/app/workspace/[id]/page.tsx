@@ -422,7 +422,7 @@ export default function WorkspacePage() {
     setMessages(prev => [
       ...prev,
       {
-        id: `ltnc-${Date.now()}`,
+        id: `visual-${Date.now()}`,
         role: 'assistant',
         content: summary,
         timestamp: new Date().toISOString(),
@@ -439,7 +439,7 @@ export default function WorkspacePage() {
             outputMode,
             prompt: summary,
             plan: { layout: previewLayout, components: previewComponents, reasoning: summary },
-            explanation: { explanation: summary, componentChoices: [], layoutReason: '0-token LTNC visual edit' },
+            explanation: { explanation: summary, componentChoices: [], layoutReason: '0-token visual edit' },
           },
         }),
       }).catch(() => {})
@@ -460,8 +460,8 @@ export default function WorkspacePage() {
           {currentVersion !== null && (
             <span className={styles.versionTag}>v{currentVersion}</span>
           )}
-          <span className={styles.versionTag} style={{ background: 'rgba(16,185,129,0.1)', color: '#34d399', border: '1px solid rgba(16,185,129,0.2)' }} title="LTNC: Visual & deterministic edits use 0 AI tokens">
-            <Zap size={11} /> LTNC {zeroTokenEdits > 0 ? `(${zeroTokenEdits} 0-tok)` : 'Ready'}
+          <span className={styles.versionTag} style={{ background: 'rgba(169,165,243,0.12)', color: '#a9a5f3', border: '1px solid rgba(169,165,243,0.25)' }} title="Visual & deterministic edits use 0 AI tokens">
+            <Zap size={11} /> 0-Tok {zeroTokenEdits > 0 ? `(${zeroTokenEdits})` : 'Ready'}
           </span>
           <span className={styles.versionTag}><Save size={11} /> Auto-saved</span>
           <a className={styles.topBarButton} href={`/api/projects/${projectId}/download`}>

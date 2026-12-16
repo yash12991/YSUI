@@ -4,7 +4,7 @@ import { ApiResponse, GenerationResult } from '@/types';
 import { addVersion } from '@/lib/store';
 import { createVersion } from '@/lib/db/queries';
 import { createNextProjectFiles } from '@/lib/generation/projectFiles';
-import { tryDeterministicModify } from '@/lib/ltnc/deterministicModify';
+import { tryDeterministicModify } from '@/lib/visual/deterministicModify';
 
 export async function POST(request: NextRequest) {
     try {
@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
                 explanation: {
                     explanation: deterministic.summary,
                     componentChoices: [],
-                    layoutReason: 'Deterministic LTNC edit (0 AI tokens used).',
+                    layoutReason: 'Deterministic edit (0 AI tokens used).',
                 },
                 version: (body.currentVersion || 0) + 1,
                 timestamp: new Date().toISOString(),

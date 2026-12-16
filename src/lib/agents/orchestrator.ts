@@ -74,7 +74,7 @@ export async function orchestrateModification(
     console.warn('[Orchestrator] Validation warnings:', validation.errors);
   }
 
-  // Step 2: Build plan & explanation deterministically (LTNC: saves 2 extra LLM calls)
+  // Step 2: Build plan & explanation deterministically (saves 2 extra LLM calls)
   const changeSummary = [
     changeDetails.added.length > 0 ? `Added: ${changeDetails.added.join(', ')}` : '',
     changeDetails.removed.length > 0 ? `Removed: ${changeDetails.removed.join(', ')}` : '',
