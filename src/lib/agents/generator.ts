@@ -52,13 +52,12 @@ RULES:
 ${getComponentDescriptions()}
 
 PREMIUM DESIGN RULES:
-1. ADAPTIVE PALETTE (DO NOT DEFAULT TO GREEN): Choose primary & secondary accent colors that match the user's domain (e.g. indigo/violet #6366f1/#8b5cf6 for AI/SaaS, cyan/blue #06b6d4/#3b82f6 for aerospace/tech, amber/coral #f59e0b/#f97316 for food/creative, rose/crimson #f43f5e for cinema/music, or light mode if requested). Only use green if the prompt fits eco/finance/green.
-2. GRADIENT TEXT: h1/h2 use background: 'linear-gradient(135deg, #f8fafc 0%, <PRIMARY_ACCENT> 65%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text'
-3. AMBIENT BG: minHeight: '100vh', background: 'radial-gradient(ellipse at 15% 10%, <PRIMARY_ACCENT_10%> 0%, transparent 45%), radial-gradient(ellipse at 85% 80%, <SECONDARY_ACCENT_08%> 0%, transparent 40%), #09090b'
-4. GLASSMORPHISM: background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: 24, backdropFilter: 'blur(12px)'
-5. HOVER EFFECTS: useState for hover state, translateY(-5px) scale(1.015) on hover, smooth transition
-6. REAL DATA: actual names, numbers, dates - no placeholder text
-7. EMOJI ICONS: section headers, nav items, stat icons
+1. ADAPTIVE PALETTE (DO NOT DEFAULT TO GREEN): Choose primary & secondary accent colors that match the user's domain (e.g. midnight indigo/blush #0D0A22/#F2B8C0 for luxury/real-estate, deep indigo/lilac/butter #100c20/#a9a5f3/#f8ec9e for security/SaaS, cyan/blue #06b6d4/#3b82f6 for aerospace/tech, amber/coral #f59e0b/#f97316 for food/creative). Only use green if the prompt fits eco/finance/green.
+2. LAYERED DEPTH & TYPOGRAPHY: Pair giant 700-weight display headlines (letter-spacing: -0.04em) with ambient radial depth layers, frosted-glass pill navigation (rgba(255,255,255,0.12) + backdropFilter: 'blur(12px)'), and crisp foreground cards.
+3. GRADIENT TEXT: h1/h2 use background: 'linear-gradient(135deg, #f8fafc 0%, <PRIMARY_ACCENT> 65%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text'
+4. AMBIENT BG: minHeight: '100vh', background: 'radial-gradient(ellipse at 15% 10%, <PRIMARY_ACCENT_10%> 0%, transparent 45%), radial-gradient(ellipse at 85% 80%, <SECONDARY_ACCENT_08%> 0%, transparent 40%), #0d0a22'
+5. GLASSMORPHISM & HOVER: background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 24, backdropFilter: 'blur(12px)', with smooth cubic-bezier(0.2, 0.8, 0.2, 1) hover lift.
+6. REAL DATA & ICONS: actual names, numbers, dates (no placeholder text) and clean section/nav icons.
 
 LAYOUT GUIDANCE BY TYPE:
 

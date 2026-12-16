@@ -221,10 +221,9 @@ export async function POST(request: NextRequest) {
     const userMessage = `${currentHtml ? `Modify this existing HTML app according to the request. Keep it complete and self-contained.\n\nREQUEST: "${prompt}"\n\nEXISTING HTML:\n${currentHtml.slice(0, 24000)}` : `Build a STUNNING, COMPLETE, FULLY FUNCTIONAL web application for: "${prompt}"`}
 
 Design requirements:
-- Radial gradient ambient background (emerald + blue/indigo glows)
-- Glassmorphism cards with blur effects
-- Gradient text headings (emerald to white)
-- Smooth hover animations and micro-interactions
+- Adaptive domain color palette (choose primary + secondary accent colors suited to the prompt, NOT generic green)
+- Layered depth: radial ambient background glows, frosted glass pill nav/cards (backdrop-filter: blur(12px)), and bold 700-weight display typography (-0.04em tracking)
+- Smooth staggered reveal animations and cubic-bezier(0.2, 0.8, 0.2, 1) hover micro-interactions
 - All interactive elements must be 100% functional
 - Use localStorage to persist any data between page refreshes
 - Every UI element has a clear purpose and works
