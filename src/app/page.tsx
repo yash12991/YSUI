@@ -1,815 +1,550 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { safeGetUser, StoredUser } from '@/lib/storage'
 
-const STACK_PARTNERS = [
-  {
-    name: 'react 18',
-    icon: (
-      <svg width="36" height="36" viewBox="0 0 44 44" fill="none" aria-hidden="true">
-        <path d="M24 6L12 24h9l-3 14 14-18h-9l1-14z" fill="#eceaf4" />
-        <path d="M30 10L22 22h6l-2 10 9-12h-6l1-10z" fill="#eceaf4" opacity="0.65" />
-      </svg>
-    ),
-  },
-  {
-    name: 'next.js',
-    icon: (
-      <svg width="36" height="36" viewBox="0 0 44 44" fill="none" aria-hidden="true">
-        <path d="M33 15A13 13 0 1 0 33 29" stroke="#eceaf4" strokeWidth="4.2" strokeLinecap="round" />
-        <path d="M28 18A7 7 0 1 0 28 26" stroke="#eceaf4" strokeWidth="4.2" strokeLinecap="round" />
-      </svg>
-    ),
-  },
-  {
-    name: '0-tok edit',
-    icon: (
-      <svg width="36" height="36" viewBox="0 0 44 44" fill="none" aria-hidden="true">
-        <circle cx="22" cy="11" r="7" fill="#eceaf4" />
-        <circle cx="22" cy="33" r="7" fill="#eceaf4" />
-        <circle cx="11" cy="22" r="7" fill="#eceaf4" />
-        <circle cx="33" cy="22" r="7" fill="#eceaf4" />
-        <rect x="17" y="17" width="10" height="10" fill="#100c20" />
-      </svg>
-    ),
-  },
-  {
-    name: 'sandbox',
-    icon: (
-      <svg width="36" height="36" viewBox="0 0 44 44" fill="none" aria-hidden="true">
-        <path d="M22 7L38 35H6L22 7z" fill="#eceaf4" />
-        <path d="M22 18L30 35H14L22 18z" fill="#100c20" opacity="0.7" />
-      </svg>
-    ),
-  },
-  {
-    name: 'supabase',
-    icon: (
-      <svg width="36" height="36" viewBox="0 0 44 44" fill="none" aria-hidden="true">
-        <polygon points="22,6 36,14 36,30 22,38 8,30 8,14" stroke="#eceaf4" strokeWidth="4.2" fill="none" />
-        <circle cx="22" cy="22" r="5" fill="#eceaf4" />
-      </svg>
-    ),
-  },
-]
-
-const SERVICES = [
-  {
-    num: '/01',
-    title: 'Always-on studio',
-    desc: 'Describe any interface in plain English and watch it render in an isolated sandbox.',
-    icon: (
-      <svg width="110" height="110" viewBox="0 0 120 120" fill="none" aria-hidden="true">
-        <circle cx="60" cy="60" r="46" stroke="currentColor" strokeOpacity="0.22" strokeWidth="1.5" />
-        <circle cx="60" cy="60" r="30" stroke="#a9a5f3" strokeWidth="2" strokeDasharray="6 6" />
-        <path d="M60 22C74 22 86 30 92 42L60 60V22Z" fill="#a9a5f3" fillOpacity="0.4" />
-        <circle cx="60" cy="60" r="8" fill="#f8ec9e" />
-      </svg>
-    ),
-  },
-  {
-    num: '/02',
-    title: 'Visual edit\non autopilot',
-    desc: 'Swap palettes, tune surface radius, and edit copy directly without burning AI tokens.',
-    icon: (
-      <svg width="110" height="110" viewBox="0 0 120 120" fill="none" aria-hidden="true">
-        <rect x="26" y="28" width="68" height="20" rx="6" fill="#a9a5f3" fillOpacity="0.35" stroke="#a9a5f3" strokeWidth="1.5" />
-        <rect x="26" y="54" width="68" height="20" rx="6" fill="#9898ea" fillOpacity="0.45" stroke="#c4c1ff" strokeWidth="1.5" />
-        <rect x="26" y="80" width="68" height="16" rx="6" fill="#f8ec9e" fillOpacity="0.85" />
-        <circle cx="80" cy="38" r="3.5" fill="#f8ec9e" />
-        <circle cx="80" cy="64" r="3.5" fill="#f8ec9e" />
-      </svg>
-    ),
-  },
-  {
-    num: '/03',
-    title: 'One-click export',
-    desc: 'Inspect syntax-highlighted TSX, generate reusable prompts, or download a Next.js ZIP.',
-    icon: (
-      <svg width="110" height="110" viewBox="0 0 120 120" fill="none" aria-hidden="true">
-        <path d="M60 18L94 32V58C94 80 79 97 60 104C41 97 26 80 26 58V32L60 18Z" fill="#a9a5f3" fillOpacity="0.28" stroke="#c4c1ff" strokeWidth="2" />
-        <path d="M46 60L56 70L76 48" stroke="#f8ec9e" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
-  },
-]
-
-function ArrowIcon({ color = 'currentColor', size = 13 }: { color?: string; size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M5 12h13M13 6l6 6-6 6" stroke={color} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
-}
-
 export default function LandingPage() {
   const router = useRouter()
   const [user, setUser] = useState<StoredUser | null>(null)
-  const [visualModeOn, setVisualModeOn] = useState(true)
-  const [activeCard, setActiveCard] = useState<number | null>(null)
+  const [animating, setAnimating] = useState(true)
+  const [quickPrompt, setQuickPrompt] = useState('')
 
   useEffect(() => {
     const u = safeGetUser()
     if (u) setUser(u)
   }, [])
 
-  const goStudio = () => router.push(user ? '/dashboard' : '/signup')
+  const bars = useMemo(() => {
+    const count = 62
+    const hexLerp = (a: string, b: string, t: number) => {
+      const pa = parseInt(a.slice(1), 16)
+      const pb = parseInt(b.slice(1), 16)
+      const r = Math.round(((pa >> 16) & 255) + (((pb >> 16) & 255) - ((pa >> 16) & 255)) * t)
+      const g = Math.round(((pa >> 8) & 255) + (((pb >> 8) & 255) - ((pa >> 8) & 255)) * t)
+      const bl = Math.round((pa & 255) + ((pb & 255) - (pa & 255)) * t)
+      return `rgb(${r},${g},${bl})`
+    }
+    return Array.from({ length: count }, (_, i) => {
+      const p = i / (count - 1)
+      const mainBurst = Math.exp(-Math.pow((p - 0.25) / 0.045, 2)) * 24
+      const bump1 = Math.exp(-Math.pow((p - 0.33) / 0.055, 2)) * 12
+      const bump2 = Math.exp(-Math.pow((p - 0.68) / 0.06, 2)) * 11
+      const ripple = (Math.sin(i * 1.9) * 0.5 + 0.5) * 4
+      const h = Math.min(32, Math.max(4, 5 + mainBurst + bump1 + bump2 + ripple))
+      const color = p < 0.5
+        ? hexLerp('#5560FF', '#86A2FF', p * 2)
+        : hexLerp('#86A2FF', '#A083FF', (p - 0.5) * 2)
+      return { h, color, delay: ((i % 12) * -0.13).toFixed(2) }
+    })
+  }, [])
+
+  const goStudio = (e?: React.FormEvent) => {
+    if (e) e.preventDefault()
+    if (!user) {
+      router.push('/signup')
+      return
+    }
+    if (quickPrompt.trim()) {
+      router.push(`/dashboard?prompt=${encodeURIComponent(quickPrompt.trim())}`)
+      return
+    }
+    router.push('/dashboard')
+  }
 
   return (
-    <div id="top" className="nw-page">
+    <div className="mm-viewport">
       <style>{`
-        .nw-page {
+        @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500&display=swap');
+
+        :root {
+          --u: max(calc(100vw / 1440), calc(100vh / 900));
+        }
+        .mm-viewport {
+          position: relative;
+          width: 100%;
           min-height: 100vh;
-          background: #fcfcfc;
-          color: #141123;
-          font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-          padding: 10px 15px 15px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          overflow: hidden;
+          background: #060b1e;
+          color: #ffffff;
           -webkit-font-smoothing: antialiased;
         }
-        .nw-frame {
+        .mm-frame {
           position: relative;
-          background: #100c20;
-          border-radius: 30px;
-          padding: 26px 32px 35px;
-          min-height: 760px;
-          display: flex;
-          flex-direction: column;
-        }
-        .nw-stage {
-          position: relative;
-          flex: 1;
-          background: #e8e8e8;
-          border-radius: 34px;
-          overflow: hidden;
-          display: grid;
-          grid-template-columns: 1.05fr 0.95fr;
-          align-items: center;
-          padding: 110px 56px 90px;
-          gap: 32px;
-        }
-        /* Notched cut-out tabs */
-        .nw-tab-tl {
-          position: absolute;
-          top: 26px;
-          left: 32px;
-          z-index: 4;
-          background: #100c20;
-          height: 84px;
-          padding: 0 28px 0 18px;
-          border-bottom-right-radius: 38px;
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          color: #ffffff;
-          text-decoration: none;
-        }
-        .nw-tab-tr {
-          position: absolute;
-          top: 26px;
-          right: 32px;
-          z-index: 4;
-          background: #100c20;
-          height: 84px;
-          padding: 0 18px 0 28px;
-          border-bottom-left-radius: 38px;
-          display: flex;
-          align-items: center;
-          gap: 14px;
-        }
-        .nw-tab-bl {
-          position: absolute;
-          bottom: 35px;
-          left: 32px;
-          z-index: 4;
-          background: #100c20;
-          height: 60px;
-          padding: 0 26px 0 20px;
-          border-top-right-radius: 36px;
-          display: flex;
-          align-items: center;
-          gap: 10px;
-        }
-        .nw-nav-pill {
-          position: absolute;
-          top: 46px;
-          left: 50%;
-          transform: translateX(-50%);
-          z-index: 4;
-          height: 46px;
-          padding: 0 24px;
-          border: 1px solid #141123;
-          border-radius: 999px;
-          display: flex;
-          align-items: center;
-          gap: 28px;
-          font-size: 14.5px;
-          color: #141123;
-          background: rgba(232,232,232,0.85);
-          backdrop-filter: blur(8px);
-          white-space: nowrap;
-        }
-        .nw-nav-pill a {
-          color: #141123;
-          text-decoration: none;
-          transition: opacity 0.25s;
-        }
-        .nw-nav-pill a:hover { opacity: 0.55; }
-
-        /* Velvet & ceramic sculpture */
-        .nw-sculpture {
-          position: relative;
-          height: 460px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-        .nw-velvet {
-          position: absolute;
-          width: 410px;
-          height: 410px;
-          border-radius: 44% 56% 52% 48% / 46% 42% 58% 54%;
-          background: radial-gradient(circle at 30% 30%, #f8ec9e 0%, #a9a5f3 38%, #6b66d4 72%, #1c1636 100%);
-          filter: blur(0.5px);
-          box-shadow: inset 0 18px 40px rgba(255,255,255,0.45), 0 36px 80px rgba(20,17,35,0.22);
-          transition: transform 0.8s cubic-bezier(.2,.8,.2,1), border-radius 0.8s;
-          animation: nwFloat 7s ease-in-out infinite;
-        }
-        .nw-velvet-2 {
-          position: absolute;
-          width: 350px;
-          height: 350px;
-          border-radius: 58% 42% 46% 54% / 52% 58% 42% 48%;
-          background: linear-gradient(145deg, rgba(169,165,243,0.85), rgba(152,152,234,0.65), rgba(248,236,158,0.55));
-          box-shadow: inset 0 10px 30px rgba(255,255,255,0.5);
-          animation: nwFloatRev 9s ease-in-out infinite;
-        }
-        .nw-shield {
-          position: relative;
-          z-index: 2;
-          width: 196px;
-          height: 224px;
-          border-radius: 36px 36px 96px 96px;
-          background: linear-gradient(165deg, #ffffff 0%, #f1f0f5 62%, #d8d6e4 100%);
-          box-shadow: 0 28px 60px rgba(16,12,32,0.28), inset 0 4px 12px rgba(255,255,255,0.95);
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          gap: 10px;
-          color: #141123;
-          transition: transform 0.5s;
-        }
-        @keyframes nwFloat {
-          0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
-          50% { transform: translateY(-10px) rotate(3deg) scale(1.02); }
-        }
-        @keyframes nwFloatRev {
-          0%, 100% { transform: translateY(4px) rotate(0deg); }
-          50% { transform: translateY(-8px) rotate(-4deg); }
-        }
-
-        /* Panels 2 & 3 */
-        .nw-panel {
-          position: relative;
-          margin-top: 15px;
-          background: #100c20;
-          border-radius: 30px;
-          color: #ffffff;
-          padding: 64px 66px 70px;
-          overflow: hidden;
-        }
-        .nw-marquee-wrap {
-          margin: 56px -66px 0;
-          overflow: hidden;
-        }
-        .nw-marquee-track {
-          display: flex;
-          gap: 22px;
-          width: max-content;
-          animation: nwMarquee 26s linear infinite;
-        }
-        .nw-marquee-wrap:hover .nw-marquee-track {
-          animation-play-state: paused;
-        }
-        @keyframes nwMarquee {
-          0% { transform: translateX(0); }
-          100% { transform: translateX(-50%); }
-        }
-        .nw-partner-card {
-          width: 260px;
-          height: 170px;
-          border: 1.5px solid rgba(255,255,255,0.45);
-          border-radius: 16px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 12px;
-          font-size: 32px;
-          font-weight: 500;
-          letter-spacing: -0.02em;
-          color: #eceaf4;
+          width: calc(1440 * var(--u));
+          height: calc(900 * var(--u));
           flex-shrink: 0;
-        }
-
-        /* Service Cards */
-        .nw-cards-grid {
-          margin-top: 52px;
-          display: grid;
-          grid-template-columns: repeat(3, 1fr);
-          gap: 28px;
-        }
-        .nw-card {
-          position: relative;
-          aspect-ratio: 418 / 480;
-          border-radius: 22px;
-          cursor: pointer;
           overflow: hidden;
-          outline: none;
         }
-        .nw-face {
+        .mm-plate {
           position: absolute;
           inset: 0;
-          border-radius: 22px;
-          padding: 28px;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          pointer-events: none;
+        }
+        .mm-video {
+          position: absolute;
+          top: 0;
+          left: -5.556%;
+          width: 111.111%;
+          height: 100%;
+          object-fit: cover;
+          pointer-events: none;
+        }
+        .mm-lighting {
+          position: absolute;
+          inset: 0;
+          mix-blend-mode: screen;
+          pointer-events: none;
+          overflow: hidden;
+        }
+        .mm-bloom {
+          position: absolute;
+          border-radius: 50%;
+          filter: blur(calc(48 * var(--u)));
+          animation: mmBloom 5.2s ease-in-out infinite;
+        }
+        .mm-bloom-pink {
+          left: 34%; top: 28%;
+          width: calc(320 * var(--u)); height: calc(240 * var(--u));
+          background: radial-gradient(circle, rgba(244, 114, 182, 0.32), transparent 70%);
+        }
+        .mm-bloom-amber {
+          left: 56%; top: 40%;
+          width: calc(260 * var(--u)); height: calc(200 * var(--u));
+          background: radial-gradient(circle, rgba(251, 191, 36, 0.24), transparent 70%);
+          animation-delay: -1.7s;
+        }
+        .mm-bloom-peri {
+          left: 44%; top: 22%;
+          width: calc(360 * var(--u)); height: calc(260 * var(--u));
+          background: radial-gradient(circle, rgba(134, 162, 255, 0.3), transparent 70%);
+          animation-delay: -3.2s;
+        }
+        @keyframes mmBloom {
+          0%, 100% { opacity: 0.35; }
+          50% { opacity: 1; }
+        }
+        .mm-sweep {
+          position: absolute;
+          top: -20%; left: -45%;
+          width: 34%; height: 150%;
+          background: linear-gradient(105deg, transparent 0%, rgba(223,227,251,0.08) 45%, rgba(255,240,220,0.14) 50%, rgba(223,227,251,0.06) 55%, transparent 100%);
+          transform: skewX(-18deg);
+          animation: mmSweep 7s ease-in-out infinite;
+        }
+        @keyframes mmSweep {
+          0% { transform: translateX(0) skewX(-18deg); opacity: 0; }
+          18% { opacity: 1; }
+          55% { transform: translateX(460%) skewX(-18deg); opacity: 0.85; }
+          70%, 100% { transform: translateX(460%) skewX(-18deg); opacity: 0; }
+        }
+
+        /* Top Nav */
+        .mm-nav {
+          position: fixed;
+          top: 22px;
+          right: 28px;
+          z-index: 20;
           display: flex;
-          flex-direction: column;
+          align-items: center;
+          gap: 10px;
+          font-family: 'IBM Plex Mono', monospace;
+        }
+        .mm-nav-link {
+          padding: 8px 14px;
+          border-radius: 999px;
+          background: rgba(8, 21, 62, 0.76);
+          backdrop-filter: blur(14px);
+          border: 1px solid rgba(132, 146, 255, 0.34);
+          color: #dfe3fb;
+          font-size: 12px;
+          text-decoration: none;
+          transition: border-color 0.2s, transform 0.2s;
+        }
+        .mm-nav-link:hover {
+          border-color: rgba(134, 162, 255, 0.7);
+          transform: translateY(-1px);
+        }
+        .mm-nav-cta {
+          padding: 8px 16px;
+          border-radius: 999px;
+          border: none;
+          background: #eef1ff;
+          color: #08153e;
+          font-family: 'Inter', sans-serif;
+          font-size: 12.5px;
+          font-weight: 600;
+          cursor: pointer;
+          text-decoration: none;
+          transition: transform 0.2s;
+        }
+        .mm-nav-cta:hover { transform: scale(1.04); }
+
+        /* Frame Typography & Player Card */
+        .mm-wordmark {
+          position: absolute;
+          left: 50%;
+          top: calc(74 * var(--u));
+          transform: translateX(-50%);
+          font-family: 'Newsreader', Georgia, serif;
+          font-weight: 500;
+          font-size: calc(128 * var(--u));
+          line-height: 1;
+          letter-spacing: 0.04em;
+          color: #ffffff;
+          text-shadow: 0 calc(10 * var(--u)) calc(34 * var(--u)) rgba(6, 14, 42, 0.68);
+          white-space: nowrap;
+          user-select: none;
+          animation: mmWordIn 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        }
+        @keyframes mmWordIn {
+          from { opacity: 0; filter: blur(18px); transform: translateX(-50%) scale(1.04); }
+          to { opacity: 1; filter: blur(0); transform: translateX(-50%) scale(1); }
+        }
+        .mm-subtitle {
+          position: absolute;
+          left: 50%;
+          top: calc(222 * var(--u));
+          transform: translateX(-50%);
+          font-family: 'Inter', sans-serif;
+          font-weight: 400;
+          font-size: calc(32 * var(--u));
+          line-height: 1.15;
+          color: #dfe3fb;
+          white-space: nowrap;
+        }
+        .mm-label {
+          position: absolute;
+          left: 50%;
+          top: calc(315 * var(--u));
+          transform: translateX(calc(-50% + 10 * var(--u)));
+          font-family: 'IBM Plex Mono', monospace;
+          font-size: calc(12.6 * var(--u));
+          letter-spacing: 0.05em;
+          color: #b9c4ea;
+          white-space: nowrap;
+        }
+        .mm-card {
+          position: absolute;
+          left: calc(412.5 * var(--u));
+          top: calc(350 * var(--u));
+          width: calc(623.5 * var(--u));
+          height: calc(196 * var(--u));
+          border-radius: calc(16 * var(--u));
+          background: rgba(8, 21, 62, 0.84);
+          backdrop-filter: blur(calc(18 * var(--u)));
+          -webkit-backdrop-filter: blur(calc(18 * var(--u)));
+          border: 1px solid rgba(132, 146, 255, 0.38);
+          box-shadow: 0 calc(28 * var(--u)) calc(64 * var(--u)) rgba(3, 8, 26, 0.62);
+        }
+        .mm-cover {
+          position: absolute;
+          left: calc(18.5 * var(--u));
+          top: calc(18 * var(--u));
+          width: calc(158 * var(--u));
+          height: calc(158 * var(--u));
+          border-radius: calc(8 * var(--u));
+          overflow: hidden;
+          background: #0d173c;
+        }
+        .mm-cover img {
+          width: 100%; height: 100%; object-fit: cover; display: block;
+        }
+        .mm-cover-mark {
+          position: absolute;
+          left: calc(10 * var(--u));
+          bottom: calc(8 * var(--u));
+          font-family: 'Newsreader', Georgia, serif;
+          font-weight: 500;
+          font-size: calc(19 * var(--u));
+          color: #ffffff;
+          text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+        }
+        .mm-ep-title {
+          position: absolute;
+          left: calc(202.5 * var(--u));
+          top: calc(26 * var(--u));
+          font-family: 'Inter', sans-serif;
+          font-weight: 500;
+          font-size: calc(19.5 * var(--u));
+          line-height: calc(24.5 * var(--u));
+          color: #ffffff;
+          max-width: calc(395 * var(--u));
+        }
+        .mm-prompt-input {
+          position: absolute;
+          left: calc(202.5 * var(--u));
+          top: calc(84 * var(--u));
+          width: calc(395 * var(--u));
+          height: calc(34 * var(--u));
+          padding: 0 calc(10 * var(--u));
+          border-radius: calc(7 * var(--u));
+          border: 1px solid rgba(132, 146, 255, 0.32);
+          background: rgba(6, 14, 42, 0.68);
+          color: #ffffff;
+          font-family: 'IBM Plex Mono', monospace;
+          font-size: calc(11.5 * var(--u));
+          outline: none;
+        }
+        .mm-prompt-input::placeholder { color: #7583bd; }
+        .mm-waveform {
+          position: absolute;
+          left: calc(203 * var(--u));
+          top: calc(138 * var(--u));
+          width: calc(335 * var(--u));
+          height: calc(34 * var(--u));
+          display: flex;
           align-items: center;
           justify-content: space-between;
-          text-align: center;
-          transition: opacity 0.55s cubic-bezier(.2,.8,.2,1);
+          overflow: hidden;
         }
-        .nw-face-dark {
-          border: 1px solid rgba(196,193,255,0.5);
-          background: transparent;
-          color: #ffffff;
-          opacity: 1;
+        .mm-bar {
+          width: calc(1.9 * var(--u));
+          border-radius: 999px;
+          transform-origin: center;
+          filter: drop-shadow(0 0 calc(4 * var(--u)) rgba(134, 162, 255, 0.35));
+          animation: mmBar 1.6s ease-in-out infinite;
         }
-        .nw-face-butter {
-          background: #f8ec9e;
-          color: #141123;
-          opacity: 0;
+        .mm-waveform.paused .mm-bar { animation-play-state: paused; }
+        @keyframes mmBar {
+          0%, 100% { transform: scaleY(0.72); }
+          50% { transform: scaleY(1.08); }
         }
-        .nw-card:hover .nw-face-dark,
-        .nw-card.is-on .nw-face-dark { opacity: 0; }
-        .nw-card:hover .nw-face-butter,
-        .nw-card.is-on .nw-face-butter { opacity: 1; }
-
-        .nw-num-tab {
+        .mm-play-btn {
           position: absolute;
-          top: -1px;
-          left: -1px;
-          width: 84px;
-          height: 52px;
-          border-bottom-right-radius: 18px;
+          left: calc(566.5 * var(--u));
+          top: calc(136.5 * var(--u));
+          width: calc(37 * var(--u));
+          height: calc(37 * var(--u));
+          border-radius: 50%;
+          border: none;
+          background: #eef1ff;
+          color: #08153e;
           display: flex;
           align-items: center;
           justify-content: center;
-          font-size: 20px;
-          letter-spacing: -0.02em;
-          font-weight: 500;
+          cursor: pointer;
+          transition: transform 0.22s ease, box-shadow 0.22s ease;
         }
+        .mm-play-btn:hover {
+          transform: scale(1.08);
+          box-shadow: 0 0 0 calc(6 * var(--u)) rgba(134, 162, 255, 0.24);
+        }
+        .mm-about-head {
+          position: absolute;
+          left: calc(414 * var(--u));
+          top: calc(598 * var(--u));
+          font-family: 'IBM Plex Mono', monospace;
+          font-size: calc(13 * var(--u));
+          color: #b9c4ea;
+          letter-spacing: 0.04em;
+        }
+        .mm-about-copy {
+          position: absolute;
+          left: calc(414 * var(--u));
+          top: calc(628 * var(--u));
+          font-family: 'IBM Plex Mono', monospace;
+          font-size: calc(13.5 * var(--u));
+          line-height: calc(19.3 * var(--u));
+          color: rgba(223, 227, 251, 0.88);
+        }
+        .mm-platforms {
+          position: absolute;
+          left: calc(414 * var(--u));
+          top: calc(762 * var(--u));
+          font-family: 'IBM Plex Mono', monospace;
+          font-size: calc(11.4 * var(--u));
+          color: #b9c4ea;
+          letter-spacing: 0.04em;
+        }
+        .mm-icons {
+          position: absolute;
+          left: calc(710 * var(--u));
+          top: calc(757 * var(--u));
+          display: flex;
+          align-items: center;
+          gap: calc(11.7 * var(--u));
+        }
+        .mm-icon {
+          width: calc(21.5 * var(--u));
+          height: calc(21.5 * var(--u));
+          border-radius: 50%;
+          background: #ffffff;
+          color: #08153e;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          text-decoration: none;
+          transition: transform 0.2s ease;
+        }
+        .mm-icon:hover { transform: translateY(-2px); }
 
-        @media (max-width: 900px) {
-          .nw-page { padding: 6px; }
-          .nw-frame { padding: 14px; min-height: auto; border-radius: 24px; }
-          .nw-stage {
-            grid-template-columns: 1fr;
-            padding: 130px 22px 96px;
-            border-radius: 24px;
+        @media (max-width: 820px) {
+          .mm-viewport { overflow-y: auto; display: block; }
+          .mm-frame {
+            width: 100%; min-height: 100svh; height: auto;
+            padding: 78px 20px 48px;
+            display: flex; flex-direction: column; align-items: center;
           }
-          .nw-tab-tl { top: 14px; left: 14px; height: 58px; padding: 0 18px 0 14px; border-bottom-right-radius: 24px; }
-          .nw-tab-tr { top: 14px; right: 14px; height: 58px; padding: 0 14px 0 18px; border-bottom-left-radius: 24px; }
-          .nw-tab-bl { bottom: 14px; left: 14px; height: 50px; border-top-right-radius: 24px; }
-          .nw-nav-pill { display: none; }
-          .nw-sculpture { height: 300px; order: 2; }
-          .nw-velvet { width: 260px; height: 260px; }
-          .nw-velvet-2 { width: 220px; height: 220px; }
-          .nw-shield { width: 150px; height: 170px; }
-          .nw-panel { padding: 42px 22px; border-radius: 24px; }
-          .nw-marquee-wrap { margin: 36px -22px 0; }
-          .nw-cards-grid { grid-template-columns: 1fr; }
+          .mm-plate, .mm-video, .mm-lighting { position: fixed; }
+          .mm-wordmark, .mm-subtitle, .mm-label, .mm-card, .mm-about-head, .mm-about-copy, .mm-platforms, .mm-icons {
+            position: relative; left: auto; top: auto; transform: none;
+          }
+          .mm-wordmark { font-size: clamp(54px, 16vw, 88px); margin-bottom: 10px; }
+          .mm-subtitle { font-size: 20px; margin-bottom: 22px; }
+          .mm-label { font-size: 11px; margin-bottom: 14px; }
+          .mm-card {
+            width: 100%; max-width: 420px; height: auto; padding: 16px; border-radius: 16px;
+            display: flex; flex-direction: column; gap: 12px; margin-bottom: 26px;
+          }
+          .mm-cover { position: relative; left: auto; top: auto; width: 100%; height: 140px; }
+          .mm-cover-mark { font-size: 16px; }
+          .mm-ep-title { position: relative; left: auto; top: auto; font-size: 18px; line-height: 23px; max-width: none; }
+          .mm-prompt-input { position: relative; left: auto; top: auto; width: 100%; height: 38px; font-size: 12px; }
+          .mm-waveform { position: relative; left: auto; top: auto; width: 100%; height: 30px; }
+          .mm-bar { width: 2px; }
+          .mm-play-btn { position: relative; left: auto; top: auto; align-self: flex-end; width: 38px; height: 38px; }
+          .mm-about-head, .mm-about-copy, .mm-platforms, .mm-icons { width: 100%; max-width: 420px; }
+          .mm-about-head { font-size: 12px; margin-bottom: 8px; }
+          .mm-about-copy { font-size: 13px; line-height: 19px; margin-bottom: 20px; }
+          .mm-platforms { font-size: 11px; margin-bottom: 12px; }
+          .mm-icons { gap: 12px; }
+          .mm-icon { width: 26px; height: 26px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .mm-video, .mm-lighting, .mm-bloom, .mm-sweep { display: none !important; }
+          .mm-bar, .mm-wordmark { animation: none !important; }
         }
       `}</style>
 
-      {/* SECTION 1: NOTCHED HERO */}
-      <header className="nw-frame">
-        {/* Top-Left Logo Notch */}
-        <Link href="#top" className="nw-tab-tl">
-          <span style={{
-            width: 34,
-            height: 34,
-            borderRadius: 9,
-            border: '1.6px solid #ffffff',
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5z" fill="#ffffff" />
-            </svg>
-          </span>
-          <span style={{ fontSize: 20, fontWeight: 500, letterSpacing: '0.01em' }}>SIMPLYUI</span>
-        </Link>
+      {/* Top Navigation */}
+      <nav className="mm-nav" aria-label="Primary">
+        <Link href="/community" className="mm-nav-link">Community</Link>
+        {user ? (
+          <Link href="/dashboard" className="mm-nav-cta">Open Studio</Link>
+        ) : (
+          <>
+            <Link href="/login" className="mm-nav-link">Sign in</Link>
+            <Link href="/signup" className="mm-nav-cta">Get started</Link>
+          </>
+        )}
+      </nav>
 
-        {/* Top-Center Nav Pill on Stage */}
-        <nav aria-label="Main" className="nw-nav-pill">
-          <a href="#services">Services</a>
-          <a href="#partners">Stack</a>
-          <Link href="/community">Community</Link>
-          <Link href={user ? '/dashboard' : '/login'}>{user ? 'Dashboard' : 'Sign in'}</Link>
-        </nav>
+      <main className="mm-frame">
+        <img
+          className="mm-plate"
+          src="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/7a7598ba-a6f8-42b4-ac39-98279dac4192.jpg"
+          alt=""
+          aria-hidden="true"
+        />
+        <video
+          className="mm-video"
+          src="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/d41b8c1d-f175-43b3-af22-7081133aa8de.mp4"
+          autoPlay
+          muted
+          loop
+          playsInline
+          aria-hidden="true"
+        />
 
-        {/* Top-Right CTA Notch */}
-        <div className="nw-tab-tr">
-          <span style={{
-            height: 40,
-            padding: '0 16px',
-            borderRadius: 999,
-            border: '1px solid rgba(255,255,255,0.35)',
-            color: '#ffffff',
-            fontSize: 14,
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 6,
-          }}>
-            v2.0
-          </span>
-          <button
-            onClick={goStudio}
-            style={{
-              height: 40,
-              padding: '0 18px 0 12px',
-              borderRadius: 999,
-              border: '1.5px solid #ffffff',
-              background: 'transparent',
-              color: '#ffffff',
-              fontSize: 14.5,
-              fontWeight: 500,
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 10,
-              cursor: 'pointer',
-            }}
-          >
-            <span style={{
-              width: 23,
-              height: 23,
-              borderRadius: '50%',
-              background: '#ffffff',
-              color: '#141123',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}>
-              <ArrowIcon color="#141123" size={12} />
-            </span>
-            {user ? 'Open Studio' : "Let's Build"}
-          </button>
+        <div className="mm-lighting" aria-hidden="true">
+          <div className="mm-bloom mm-bloom-pink" />
+          <div className="mm-bloom mm-bloom-amber" />
+          <div className="mm-bloom mm-bloom-peri" />
+          <div className="mm-sweep" />
         </div>
 
-        {/* Bottom-Left Mode Notch */}
-        <div className="nw-tab-bl" role="group" aria-label="0-Token Visual Mode">
-          <span style={{ fontSize: 16, color: '#c8c6d6', marginRight: 4 }}>0-Token mode</span>
-          <button
-            aria-pressed={visualModeOn}
-            onClick={() => setVisualModeOn(true)}
-            style={{
-              height: 32,
-              padding: '0 14px',
-              borderRadius: 999,
-              border: visualModeOn ? '1px solid #a9a5f3' : '1px solid rgba(255,255,255,0.5)',
-              background: visualModeOn ? '#a9a5f3' : 'transparent',
-              color: visualModeOn ? '#141123' : '#ffffff',
-              fontSize: 14.5,
-              fontWeight: 500,
-              cursor: 'pointer',
-              transition: 'all 0.3s',
-            }}
-          >
-            On
-          </button>
-          <button
-            aria-pressed={!visualModeOn}
-            onClick={() => setVisualModeOn(false)}
-            style={{
-              height: 32,
-              padding: '0 14px',
-              borderRadius: 999,
-              border: !visualModeOn ? '1px solid #a9a5f3' : '1px solid rgba(255,255,255,0.5)',
-              background: !visualModeOn ? '#a9a5f3' : 'transparent',
-              color: !visualModeOn ? '#141123' : '#ffffff',
-              fontSize: 14.5,
-              fontWeight: 500,
-              cursor: 'pointer',
-              transition: 'all 0.3s',
-            }}
-          >
-            Off
-          </button>
-        </div>
+        <h1 className="mm-wordmark">SimplyUI</h1>
+        <p className="mm-subtitle">AI-Powered UI Studio</p>
+        <p className="mm-label">DESCRIBE AN INTERFACE TO BUILD LIVE</p>
 
-        {/* PALE GREY STAGE */}
-        <div className="nw-stage">
-          {/* Left: Velvet & Ceramic Sculpture */}
-          <div className="nw-sculpture" aria-hidden="true">
-            <div
-              className="nw-velvet"
-              style={{
-                animationPlayState: visualModeOn ? 'running' : 'paused',
-              }}
+        <form className="mm-card" onSubmit={goStudio}>
+          <div className="mm-cover">
+            <img
+              src="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/6f03fd17-7c05-4c28-a079-6c53f2d397e6.webp"
+              alt="SimplyUI Studio Preview"
             />
-            <div
-              className="nw-velvet-2"
-              style={{
-                animationPlayState: visualModeOn ? 'running' : 'paused',
-              }}
-            />
-            <div className="nw-shield" style={{ transform: visualModeOn ? 'translateY(-4px)' : 'none' }}>
-              <svg width="46" height="46" viewBox="0 0 24 24" fill="none">
-                <path d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5z" fill="#141123" />
-              </svg>
-              <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#5d5b66' }}>
-                {visualModeOn ? '0-Tok Active' : 'Paused'}
-              </span>
-            </div>
+            <span className="mm-cover-mark">SimplyUI</span>
           </div>
 
-          {/* Right: Copy Block */}
-          <div style={{ position: 'relative', zIndex: 3, maxWidth: 600 }}>
-            <h1
-              aria-label="Calm Creation for Busy Teams."
-              style={{
-                fontSize: 'clamp(40px, 4.9vw, 72px)',
-                fontWeight: 400,
-                lineHeight: 1.12,
-                letterSpacing: '-0.05em',
-                color: '#141123',
-                margin: 0,
-              }}
-            >
-              <span style={{ display: 'block' }}>Calm Creation</span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'nowrap' }}>
-                {/* 3-Slab Isometric Layers Icon */}
-                <svg width="56" height="60" viewBox="0 0 75 80" fill="none" style={{ flexShrink: 0, marginTop: 4 }} aria-hidden="true">
-                  <defs>
-                    <linearGradient id="slab1" x1="2" y1="44" x2="73" y2="72" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stopColor="#fbf3b8" />
-                      <stop offset="100%" stopColor="#efdc84" />
-                    </linearGradient>
-                    <linearGradient id="slab2" x1="2" y1="28" x2="73" y2="56" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stopColor="#8c87ec" />
-                      <stop offset="100%" stopColor="#6b66d4" />
-                    </linearGradient>
-                    <linearGradient id="slab3" x1="2" y1="8" x2="73" y2="36" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stopColor="#c4c1fb" />
-                      <stop offset="100%" stopColor="#9e99f0" />
-                    </linearGradient>
-                  </defs>
-                  <polygon points="37.5,44 73,58 37.5,72 2,58" fill="url(#slab1)" />
-                  <polygon points="37.5,28 73,42 37.5,56 2,42" fill="url(#slab2)" />
-                  <polygon points="37.5,8 73,22 37.5,36 2,22" fill="url(#slab3)" />
-                </svg>
-                <span>for Busy Teams.</span>
-              </span>
-            </h1>
+          <h2 className="mm-ep-title">
+            From Plain English to Sandboxed<br />React &amp; HTML Apps
+          </h2>
 
-            <button
-              onClick={goStudio}
-              style={{
-                marginTop: 52,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 14,
-                background: 'none',
-                border: 'none',
-                padding: 0,
-                fontSize: 18,
-                fontWeight: 500,
-                color: '#141123',
-                cursor: 'pointer',
-              }}
-            >
-              <span style={{
-                width: 28,
-                height: 28,
-                borderRadius: '50%',
-                background: '#141123',
-                color: '#ffffff',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}>
-                <ArrowIcon color="#ffffff" size={13} />
-              </span>
-              <span>{user ? 'Open Workspace' : 'Start Building'}</span>
-              <span style={{ width: 180, height: 1, background: 'rgba(20,17,35,0.22)', marginLeft: 12 }} />
-            </button>
+          <input
+            className="mm-prompt-input"
+            value={quickPrompt}
+            onChange={e => setQuickPrompt(e.target.value)}
+            placeholder="Describe a UI (e.g. 'Luxury rooftop hotel booking')..."
+          />
 
-            <div style={{ width: 'min(455px, 100%)', height: 1, background: 'rgba(20,17,35,0.42)', marginTop: 14 }} />
-
-            <p style={{
-              marginTop: 18,
-              maxWidth: 428,
-              fontSize: 19,
-              lineHeight: 1.42,
-              letterSpacing: '-0.01em',
-              color: '#5d5b66',
-            }}>
-              SimplyUI helps modern teams go from plain English to sandboxed React &amp; HTML apps with zero-token visual control.
-            </p>
-          </div>
-        </div>
-      </header>
-
-      {/* SECTION 2: BUILT FOR SPEED + MARQUEE */}
-      <section id="partners" className="nw-panel">
-        <h2 style={{
-          fontSize: 'clamp(36px, 5vw, 76px)',
-          fontWeight: 400,
-          lineHeight: 1.12,
-          letterSpacing: '-0.04em',
-          margin: 0,
-        }}>
-          Built for Speed
-        </h2>
-        <div style={{ height: 1, background: 'rgba(255,255,255,0.26)', margin: '22px 0 26px' }} />
-        <p style={{
-          maxWidth: 548,
-          fontSize: 20,
-          lineHeight: 1.38,
-          letterSpacing: '-0.01em',
-          color: '#b7b5c6',
-          margin: 0,
-        }}>
-          We pair deterministic visual editing with isolated browser sandboxes so teams build stronger, cleaner interfaces without wasting tokens on micro-edits.
-        </p>
-        <Link
-          href="/community"
-          style={{
-            marginTop: 34,
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 14,
-            fontSize: 20,
-            color: '#ffffff',
-            textDecoration: 'none',
-          }}
-        >
-          <span style={{
-            width: 30,
-            height: 30,
-            borderRadius: '50%',
-            background: '#ffffff',
-            color: '#141123',
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}>
-            <ArrowIcon color="#141123" size={14} />
-          </span>
-          Explore Community
-        </Link>
-
-        <div className="nw-marquee-wrap">
-          <div className="nw-marquee-track">
-            {[...STACK_PARTNERS, ...STACK_PARTNERS, ...STACK_PARTNERS, ...STACK_PARTNERS].map((p, idx) => (
-              <div key={idx} className="nw-partner-card" aria-hidden={idx >= STACK_PARTNERS.length}>
-                {p.icon}
-                <span>{p.name}</span>
-              </div>
+          <div
+            className={`mm-waveform ${animating ? '' : 'paused'}`}
+            onClick={() => setAnimating(a => !a)}
+            title="Toggle waveform motion"
+            aria-hidden="true"
+          >
+            {bars.map((b, idx) => (
+              <span
+                key={idx}
+                className="mm-bar"
+                style={{
+                  height: `calc(${b.h.toFixed(1)} * var(--u))`,
+                  background: b.color,
+                  animationDelay: `${b.delay}s`,
+                }}
+              />
             ))}
           </div>
-        </div>
-      </section>
 
-      {/* SECTION 3: SERVICES (BUTTER HOVER CARDS) */}
-      <section id="services" className="nw-panel" style={{ marginBottom: 0 }}>
-        <h2 style={{
-          fontSize: 'clamp(34px, 4.8vw, 74px)',
-          fontWeight: 400,
-          lineHeight: 1.12,
-          letterSpacing: '-0.04em',
-          margin: 0,
-        }}>
-          How can SimplyUI help?
-        </h2>
-        <div style={{ width: 'min(548px, 100%)', height: 1, background: 'rgba(255,255,255,0.26)', margin: '22px 0 26px' }} />
-        <p style={{
-          maxWidth: 548,
-          fontSize: 20,
-          lineHeight: 1.38,
-          letterSpacing: '-0.01em',
-          color: '#b7b5c6',
-          margin: 0,
-        }}>
-          From plain-English generation to 0-token visual edits, we give you the control to ship interfaces fast, remix community work, and own every line of code.
+          <button className="mm-play-btn" type="submit" aria-label="Launch Studio">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5.5v13l10.5-6.5L8 5.5z" />
+            </svg>
+          </button>
+        </form>
+
+        <p className="mm-about-head">ABOUT</p>
+        <p className="mm-about-copy">
+          <span style={{ display: 'block' }}>SimplyUI turns natural language into interactive React TSX and</span>
+          <span style={{ display: 'block' }}>standalone HTML interfaces inside an isolated canvas sandbox.</span>
+          <span style={{ display: 'block' }}>Refine colors, fonts, and copy directly with zero AI tokens,</span>
+          <span style={{ display: 'block' }}>then export a complete Next.js project or share to the community.</span>
         </p>
-        <button
-          onClick={goStudio}
-          style={{
-            marginTop: 30,
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 12,
-            background: 'none',
-            border: 'none',
-            padding: 0,
-            fontSize: 20,
-            color: '#ffffff',
-            cursor: 'pointer',
-          }}
-        >
-          <span style={{
-            width: 28,
-            height: 28,
-            borderRadius: '50%',
-            background: '#ffffff',
-            color: '#141123',
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}>
-            <ArrowIcon color="#141123" size={13} />
-          </span>
-          {user ? 'Open Studio' : 'Get Started'}
-        </button>
 
-        <div className="nw-cards-grid">
-          {SERVICES.map((svc, idx) => {
-            const isOn = activeCard === idx
-            return (
-              <article
-                key={svc.num}
-                tabIndex={0}
-                className={`nw-card ${isOn ? 'is-on' : ''}`}
-                onClick={() => setActiveCard(isOn ? null : idx)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault()
-                    setActiveCard(isOn ? null : idx)
-                  }
-                }}
-              >
-                {/* Dark Resting Face */}
-                <div className="nw-face nw-face-dark">
-                  <div className="nw-num-tab" style={{ borderRight: '1px solid rgba(196,193,255,0.5)', borderBottom: '1px solid rgba(196,193,255,0.5)', color: '#a9a5f3' }}>
-                    {svc.num}
-                  </div>
-                  <div style={{ marginTop: 44 }}>{svc.icon}</div>
-                  <div>
-                    <h3 style={{ fontSize: 26, fontWeight: 500, letterSpacing: '-0.04em', lineHeight: 1.18, margin: '0 0 18px', whiteSpace: 'pre-line' }}>
-                      {svc.title}
-                    </h3>
-                    <span
-                      onClick={(e) => { e.stopPropagation(); goStudio() }}
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: 10, color: '#a9a5f3', fontSize: 18, fontWeight: 500 }}
-                    >
-                      <span style={{
-                        width: 24, height: 24, borderRadius: '50%', background: '#a9a5f3',
-                        display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                      }}>
-                        <ArrowIcon color="#100c20" size={12} />
-                      </span>
-                      Learn more
-                    </span>
-                  </div>
-                </div>
-
-                {/* Butter Hover Face */}
-                <div className="nw-face nw-face-butter" aria-hidden={!isOn}>
-                  <div className="nw-num-tab" style={{ borderRight: '1px solid rgba(20,17,35,0.75)', borderBottom: '1px solid rgba(20,17,35,0.75)', color: '#141123' }}>
-                    {svc.num}
-                  </div>
-                  <div style={{ marginTop: 44, filter: 'contrast(1.15)' }}>{svc.icon}</div>
-                  <div>
-                    <h3 style={{ fontSize: 26, fontWeight: 500, letterSpacing: '-0.04em', lineHeight: 1.18, margin: '0 0 10px', whiteSpace: 'pre-line' }}>
-                      {svc.title}
-                    </h3>
-                    <p style={{ fontSize: 15, lineHeight: 1.45, color: '#141123', margin: '0 auto 16px', maxWidth: 280 }}>
-                      {svc.desc}
-                    </p>
-                    <span
-                      onClick={(e) => { e.stopPropagation(); goStudio() }}
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: 10, color: '#141123', fontSize: 18, fontWeight: 500 }}
-                    >
-                      <span style={{
-                        width: 24, height: 24, borderRadius: '50%', background: '#141123',
-                        display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                      }}>
-                        <ArrowIcon color="#f8ec9e" size={12} />
-                      </span>
-                      Open Studio
-                    </span>
-                  </div>
-                </div>
-              </article>
-            )
-          })}
+        <p className="mm-platforms">JUMP STRAIGHT INTO YOUR WORKSPACE</p>
+        <div className="mm-icons">
+          <Link className="mm-icon" href={user ? '/dashboard' : '/signup'} title="Studio" aria-label="Open Studio">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+              <rect x="4" y="4" width="16" height="16" rx="3" />
+              <path d="M9 4v16" />
+            </svg>
+          </Link>
+          <Link className="mm-icon" href="/community" title="Community Gallery" aria-label="Community Gallery">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+              <path d="M6 10v4M10 7v10M14 5v14M18 9v6" />
+            </svg>
+          </Link>
+          <Link className="mm-icon" href="/login" title="Sign In" aria-label="Sign In">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M5 20a7 7 0 0 1 14 0" />
+            </svg>
+          </Link>
+          <Link className="mm-icon" href="/signup" title="Create Account" aria-label="Create Account">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </Link>
         </div>
-      </section>
+      </main>
     </div>
   )
 }
