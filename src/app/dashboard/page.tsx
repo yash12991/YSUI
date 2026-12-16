@@ -134,8 +134,8 @@ export default function DashboardPage() {
   return (
     <div style={{
       minHeight: '100vh',
-      background: 'radial-gradient(ellipse 80% 45% at 50% -10%, rgba(16,185,129,0.12), transparent 65%), #09090b',
-      fontFamily: "'Inter', system-ui, sans-serif",
+      background: 'radial-gradient(ellipse 80% 45% at 50% -10%, rgba(192,122,88,0.12), transparent 65%), #15120F',
+      fontFamily: "'Inter Tight', system-ui, sans-serif",
       color: '#f0f2f5',
     }}>
       {/* NAV */}
@@ -163,7 +163,7 @@ export default function DashboardPage() {
               }}>
                 <span style={{
                   width: 24, height: 24, borderRadius: '50%',
-                  background: 'linear-gradient(135deg, #10b981, #059669)',
+                  background: 'linear-gradient(135deg, #C07A58, #A46243)',
                   color: 'white', fontSize: '0.64rem', fontWeight: 800,
                   display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                 }}>
@@ -198,14 +198,14 @@ export default function DashboardPage() {
             <div style={{
               display: 'inline-flex', alignItems: 'center', gap: 6,
               padding: '4px 10px', borderRadius: 9999, marginBottom: 10,
-              background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.2)',
-              color: '#34d399', fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.04em',
+              background: 'rgba(192,122,88,0.1)', border: '1px solid rgba(192,122,88,0.2)',
+              color: '#D68D6A', fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.04em',
             }}>
               <Sparkles size={11} /> STUDIO WORKSPACE
             </div>
             <h1 style={{
               fontSize: '2rem', fontWeight: 800, letterSpacing: '-0.03em', margin: '0 0 6px',
-              background: 'linear-gradient(135deg, #f8fafc 30%, #6ee7b7 100%)',
+              background: 'linear-gradient(135deg, #f8fafc 30%, #E5A98A 100%)',
               WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
             }}>
               {user?.name ? `Welcome back, ${user.name.split(' ')[0]}` : 'Your Projects'}
@@ -216,9 +216,9 @@ export default function DashboardPage() {
           </div>
           <button onClick={() => setShowNewProject(true)} style={{
             padding: '11px 22px', borderRadius: 12, fontSize: '0.86rem', fontWeight: 700,
-            border: 'none', background: 'linear-gradient(135deg, #10b981, #059669)',
+            border: 'none', background: 'linear-gradient(135deg, #C07A58, #A46243)',
             color: 'white', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8,
-            boxShadow: '0 4px 24px rgba(16,185,129,0.25)',
+            boxShadow: '0 4px 24px rgba(192,122,88,0.25)',
           }}>
             <Plus size={16} /> New Project
           </button>
@@ -230,7 +230,7 @@ export default function DashboardPage() {
           gap: 14, marginBottom: 28,
         }}>
           {[
-            { label: 'Total Projects', value: projects.length, icon: <FolderGit2 size={16} style={{ color: '#34d399' }} /> },
+            { label: 'Total Projects', value: projects.length, icon: <FolderGit2 size={16} style={{ color: '#D68D6A' }} /> },
             { label: 'Saved Versions', value: totalVersions, icon: <Layers size={16} style={{ color: '#60a5fa' }} /> },
             { label: 'Latest Update', value: projects[0] ? new Date(projects[0].updatedAt).toLocaleDateString() : '—', icon: <Clock size={16} style={{ color: '#a78bfa' }} /> },
           ].map((stat, idx) => (
@@ -262,7 +262,7 @@ export default function DashboardPage() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
             {[
               { title: 'SaaS Analytics', desc: 'KPI cards, revenue chart, and live user table', emoji: '📊', accent: 'rgba(99,102,241,0.14)' },
-              { title: 'AI Product Landing', desc: 'Hero gradient, feature grid, and pricing tiers', emoji: '✨', accent: 'rgba(16,185,129,0.14)' },
+              { title: 'AI Product Landing', desc: 'Hero gradient, feature grid, and pricing tiers', emoji: '✨', accent: 'rgba(192,122,88,0.14)' },
               { title: 'Interactive App', desc: 'Full-page interactive HTML tool with local state', emoji: '⚡', accent: 'rgba(59,130,246,0.14)' },
               { title: 'Booking & Checkout', desc: 'Reservation flow with modal confirmation', emoji: '🎟️', accent: 'rgba(245,158,11,0.14)' },
             ].map((tpl, idx) => (
@@ -275,7 +275,7 @@ export default function DashboardPage() {
                   cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12,
                   transition: 'all 0.2s', fontFamily: 'inherit',
                 }}
-                onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(16,185,129,0.3)'; e.currentTarget.style.background = 'rgba(255,255,255,0.04)' }}
+                onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(192,122,88,0.3)'; e.currentTarget.style.background = 'rgba(255,255,255,0.04)' }}
                 onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.06)'; e.currentTarget.style.background = 'rgba(255,255,255,0.02)' }}
               >
                 <span style={{
@@ -380,7 +380,7 @@ export default function DashboardPage() {
                   </button>
                   <button onClick={createProject} disabled={creating || !newName.trim()} style={{
                     padding: '9px 20px', borderRadius: 10, fontSize: '0.8rem', fontWeight: 700,
-                    border: 'none', background: !newName.trim() ? '#1a2e26' : 'linear-gradient(135deg, #10b981, #059669)',
+                    border: 'none', background: !newName.trim() ? '#1a2e26' : 'linear-gradient(135deg, #C07A58, #A46243)',
                     color: !newName.trim() ? '#4a5568' : 'white', cursor: !newName.trim() ? 'not-allowed' : 'pointer',
                     display: 'flex', alignItems: 'center', gap: 6,
                   }}>
@@ -414,7 +414,7 @@ export default function DashboardPage() {
             {!search && (
               <button onClick={() => setShowNewProject(true)} style={{
                 padding: '10px 22px', borderRadius: 12, fontSize: '0.85rem', fontWeight: 700,
-                border: 'none', background: 'linear-gradient(135deg, #10b981, #059669)',
+                border: 'none', background: 'linear-gradient(135deg, #C07A58, #A46243)',
                 color: 'white', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 8,
               }}>
                 <Plus size={16} /> Create your first project
@@ -438,8 +438,8 @@ export default function DashboardPage() {
                 display: 'flex', flexDirection: 'column',
               }}
                 onMouseEnter={e => {
-                  e.currentTarget.style.borderColor = 'rgba(16,185,129,0.35)'
-                  e.currentTarget.style.background = 'rgba(16,185,129,0.04)'
+                  e.currentTarget.style.borderColor = 'rgba(192,122,88,0.35)'
+                  e.currentTarget.style.background = 'rgba(192,122,88,0.04)'
                   e.currentTarget.style.transform = 'translateY(-2px)'
                   e.currentTarget.style.boxShadow = '0 14px 34px rgba(0,0,0,0.4)'
                 }}
@@ -454,7 +454,7 @@ export default function DashboardPage() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <span style={{
                       width: 34, height: 34, borderRadius: 10,
-                      background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.2)',
+                      background: 'rgba(192,122,88,0.1)', border: '1px solid rgba(192,122,88,0.2)',
                       display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1rem',
                     }}>
                       {project.name.includes('SaaS') ? '⚡' : project.name.includes('Store') ? '🛒' : project.name.includes('Blog') ? '📝' : project.name.includes('Dash') ? '📊' : '🧩'}
@@ -462,8 +462,8 @@ export default function DashboardPage() {
                     {project.versions?.[0] && (
                       <span style={{
                         fontSize: '0.64rem', fontWeight: 700, padding: '2px 8px', borderRadius: 9999,
-                        background: 'rgba(16,185,129,0.12)', color: '#34d399',
-                        border: '1px solid rgba(16,185,129,0.2)',
+                        background: 'rgba(192,122,88,0.12)', color: '#D68D6A',
+                        border: '1px solid rgba(192,122,88,0.2)',
                       }}>
                         v{project.versions[0].versionNumber}
                       </span>
@@ -503,7 +503,7 @@ export default function DashboardPage() {
                   <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
                     <Clock size={12} /> {new Date(project.updatedAt).toLocaleDateString()}
                   </span>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: '#34d399', fontWeight: 600 }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: '#D68D6A', fontWeight: 600 }}>
                     Open Studio <ArrowUpRight size={13} />
                   </span>
                 </div>

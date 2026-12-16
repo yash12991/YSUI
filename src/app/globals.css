@@ -1,57 +1,65 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;450;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@100..900&display=swap');
 
 :root {
-  /* ---- Color System: Emerald Dark Premium ---- */
-  --color-bg-primary: #09090b;
-  --color-bg-secondary: #0c0e12;
-  --color-bg-tertiary: #12161c;
-  --color-bg-elevated: #181d25;
-  --color-bg-hover: #1e2530;
-  --color-bg-glass: rgba(12, 14, 18, 0.80);
-  --color-bg-glass-light: rgba(255, 255, 255, 0.03);
-  --color-bg-glass-medium: rgba(255, 255, 255, 0.05);
-  --color-bg-card: rgba(18, 22, 28, 0.65);
-  --color-bg-card-hover: rgba(24, 29, 37, 0.8);
+  /* ---- Color System: Architectural Sand, Obsidian & Terracotta ---- */
+  --sand: #EDE3D8;
+  --sand-light: #F4EDE4;
+  --ink: #2A211B;
+  --grey: #8E8277;
+  --acc: #C07A58;
+  --dark: #15120F;
+  --lt: #F2EEE8;
+
+  --color-bg-primary: #15120F;
+  --color-bg-secondary: #1B1714;
+  --color-bg-tertiary: #221D19;
+  --color-bg-elevated: #2A241F;
+  --color-bg-hover: #332B25;
+  --color-bg-glass: rgba(21, 18, 15, 0.86);
+  --color-bg-glass-light: rgba(242, 238, 232, 0.03);
+  --color-bg-glass-medium: rgba(242, 238, 232, 0.06);
+  --color-bg-card: rgba(29, 25, 22, 0.75);
+  --color-bg-card-hover: rgba(38, 32, 28, 0.88);
 
   /* Text */
-  --color-text-primary: #f0f2f5;
-  --color-text-secondary: #8b96a5;
-  --color-text-muted: #4a5568;
-  --color-text-accent: #34d399;
+  --color-text-primary: #F2EEE8;
+  --color-text-secondary: #A69B90;
+  --color-text-muted: #6E645C;
+  --color-text-accent: #D68D6A;
 
-  /* Accent: Emerald / Teal */
-  --color-accent-primary: #10b981;
-  --color-accent-secondary: #059669;
-  --color-accent-tertiary: #34d399;
-  --color-accent-bright: #6ee7b7;
-  --color-accent-glow: rgba(16, 185, 129, 0.08);
-  --color-accent-glow-strong: rgba(16, 185, 129, 0.18);
-  --color-accent-surface: rgba(16, 185, 129, 0.06);
-  --color-accent-gradient: linear-gradient(135deg, #10b981 0%, #059669 50%, #0d9488 100%);
-  --color-accent-gradient-soft: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(5, 150, 105, 0.06) 100%);
+  /* Accent: Terracotta / Warm Copper */
+  --color-accent-primary: #C07A58;
+  --color-accent-secondary: #A46243;
+  --color-accent-tertiary: #D68D6A;
+  --color-accent-bright: #E5A98A;
+  --color-accent-glow: rgba(192, 122, 88, 0.12);
+  --color-accent-glow-strong: rgba(192, 122, 88, 0.24);
+  --color-accent-surface: rgba(192, 122, 88, 0.08);
+  --color-accent-gradient: linear-gradient(135deg, #C07A58 0%, #A46243 100%);
+  --color-accent-gradient-soft: linear-gradient(135deg, rgba(192, 122, 88, 0.16) 0%, rgba(164, 98, 67, 0.08) 100%);
 
-  /* Secondary Accent: Blue */
-  --color-blue: #3b82f6;
-  --color-blue-glow: rgba(59, 130, 246, 0.10);
+  /* Secondary Accent: Mist Slate */
+  --color-blue: #8FA3B0;
+  --color-blue-glow: rgba(143, 163, 176, 0.12);
 
   /* Status */
-  --color-success: #22c55e;
-  --color-success-glow: rgba(34, 197, 94, 0.10);
-  --color-warning: #f59e0b;
-  --color-warning-glow: rgba(245, 158, 11, 0.10);
-  --color-error: #ef4444;
-  --color-error-glow: rgba(239, 68, 68, 0.10);
-  --color-info: #3b82f6;
-  --color-info-glow: rgba(59, 130, 246, 0.10);
+  --color-success: #7DA882;
+  --color-success-glow: rgba(125, 168, 130, 0.12);
+  --color-warning: #D99B52;
+  --color-warning-glow: rgba(217, 155, 82, 0.12);
+  --color-error: #D96B5C;
+  --color-error-glow: rgba(217, 107, 92, 0.12);
+  --color-info: #8FA3B0;
+  --color-info-glow: rgba(143, 163, 176, 0.12);
 
   /* Borders */
-  --color-border: rgba(255, 255, 255, 0.06);
-  --color-border-hover: rgba(255, 255, 255, 0.10);
-  --color-border-focus: rgba(16, 185, 129, 0.30);
-  --color-border-subtle: rgba(255, 255, 255, 0.03);
+  --color-border: rgba(242, 238, 232, 0.10);
+  --color-border-hover: rgba(242, 238, 232, 0.18);
+  --color-border-focus: rgba(192, 122, 88, 0.45);
+  --color-border-subtle: rgba(242, 238, 232, 0.05);
 
   /* Typography */
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
 
   /* Spacing */

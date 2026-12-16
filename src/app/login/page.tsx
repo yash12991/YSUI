@@ -54,7 +54,7 @@ export default function LoginPage() {
         if (p.y < 0 || p.y > canvas.height) p.vy *= -1
         ctx2d.beginPath()
         ctx2d.arc(p.x, p.y, p.size, 0, Math.PI * 2)
-        ctx2d.fillStyle = `rgba(16, 185, 129, ${p.alpha})`
+        ctx2d.fillStyle = `rgba(192,122,88, ${p.alpha})`
         ctx2d.fill()
       }
       for (let i = 0; i < particles.length; i++) {
@@ -66,7 +66,7 @@ export default function LoginPage() {
             ctx2d.beginPath()
             ctx2d.moveTo(particles[i].x, particles[i].y)
             ctx2d.lineTo(particles[j].x, particles[j].y)
-            ctx2d.strokeStyle = `rgba(16, 185, 129, ${0.06 * (1 - dist / 120)})`
+            ctx2d.strokeStyle = `rgba(192,122,88, ${0.06 * (1 - dist / 120)})`
             ctx2d.lineWidth = 0.5
             ctx2d.stroke()
           }
@@ -117,8 +117,8 @@ export default function LoginPage() {
       display: 'flex',
       position: 'relative',
       overflow: 'hidden',
-      background: '#09090b',
-      fontFamily: "'Inter', system-ui, sans-serif",
+      background: '#15120F',
+      fontFamily: "'Inter Tight', system-ui, sans-serif",
     }}>
       <canvas ref={canvasRef} style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none' }} />
 
@@ -128,7 +128,7 @@ export default function LoginPage() {
         left: '10%',
         width: '500px',
         height: '500px',
-        background: 'radial-gradient(circle, rgba(16,185,129,0.08) 0%, transparent 70%)',
+        background: 'radial-gradient(circle, rgba(192,122,88,0.08) 0%, transparent 70%)',
         pointerEvents: 'none',
         borderRadius: '50%',
         zIndex: 0,
@@ -182,7 +182,7 @@ export default function LoginPage() {
                 fontSize: '2rem',
                 fontWeight: 800,
                 letterSpacing: '-0.04em',
-                background: 'linear-gradient(135deg, #f0f2f5 0%, #10b981 60%)',
+                background: 'linear-gradient(135deg, #f0f2f5 0%, #C07A58 60%)',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
                 backgroundClip: 'text',
@@ -217,13 +217,13 @@ export default function LoginPage() {
                         background: 'rgba(255,255,255,0.04)',
                         color: '#f0f2f5',
                         fontSize: '0.88rem',
-                        fontFamily: "'Inter', system-ui, sans-serif",
+                        fontFamily: "'Inter Tight', system-ui, sans-serif",
                         fontWeight: 500,
                         outline: 'none',
                         transition: 'all 0.2s',
                         boxSizing: 'border-box',
                       }}
-                      onFocus={(e) => { e.target.style.borderColor = 'rgba(16,185,129,0.4)'; e.target.style.boxShadow = '0 0 0 3px rgba(16,185,129,0.08)' }}
+                      onFocus={(e) => { e.target.style.borderColor = 'rgba(192,122,88,0.4)'; e.target.style.boxShadow = '0 0 0 3px rgba(192,122,88,0.08)' }}
                       onBlur={(e) => { e.target.style.borderColor = 'rgba(255,255,255,0.08)'; e.target.style.boxShadow = 'none' }}
                     />
                   </div>
@@ -251,13 +251,13 @@ export default function LoginPage() {
                         background: 'rgba(255,255,255,0.04)',
                         color: '#f0f2f5',
                         fontSize: '0.88rem',
-                        fontFamily: "'Inter', system-ui, sans-serif",
+                        fontFamily: "'Inter Tight', system-ui, sans-serif",
                         fontWeight: 500,
                         outline: 'none',
                         transition: 'all 0.2s',
                         boxSizing: 'border-box',
                       }}
-                      onFocus={(e) => { e.target.style.borderColor = 'rgba(16,185,129,0.4)'; e.target.style.boxShadow = '0 0 0 3px rgba(16,185,129,0.08)' }}
+                      onFocus={(e) => { e.target.style.borderColor = 'rgba(192,122,88,0.4)'; e.target.style.boxShadow = '0 0 0 3px rgba(192,122,88,0.08)' }}
                       onBlur={(e) => { e.target.style.borderColor = 'rgba(255,255,255,0.08)'; e.target.style.boxShadow = 'none' }}
                     />
                     <button
@@ -301,11 +301,11 @@ export default function LoginPage() {
                     height: '48px',
                     border: 'none',
                     borderRadius: '14px',
-                    background: loading ? 'linear-gradient(135deg, #065f46 0%, #047857 100%)' : 'linear-gradient(135deg, #10b981 0%, #059669 50%, #0d9488 100%)',
+                    background: loading ? 'linear-gradient(135deg, #065f46 0%, #047857 100%)' : 'linear-gradient(135deg, #C07A58 0%, #A46243 50%, #0d9488 100%)',
                     color: 'white',
                     fontSize: '0.9rem',
                     fontWeight: 700,
-                    fontFamily: "'Inter', system-ui, sans-serif",
+                    fontFamily: "'Inter Tight', system-ui, sans-serif",
                     cursor: loading ? 'not-allowed' : 'pointer',
                     display: 'flex',
                     alignItems: 'center',
@@ -313,10 +313,10 @@ export default function LoginPage() {
                     gap: '8px',
                     transition: 'all 0.2s',
                     opacity: loading ? 0.7 : 1,
-                    boxShadow: '0 0 24px rgba(16,185,129,0.2)',
+                    boxShadow: '0 0 24px rgba(192,122,88,0.2)',
                   }}
-                  onMouseEnter={(e) => { if (!loading) { e.currentTarget.style.transform = 'translateY(-1px)'; e.currentTarget.style.boxShadow = '0 0 32px rgba(16,185,129,0.3)' } }}
-                  onMouseLeave={(e) => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '0 0 24px rgba(16,185,129,0.2)' }}
+                  onMouseEnter={(e) => { if (!loading) { e.currentTarget.style.transform = 'translateY(-1px)'; e.currentTarget.style.boxShadow = '0 0 32px rgba(192,122,88,0.3)' } }}
+                  onMouseLeave={(e) => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '0 0 24px rgba(192,122,88,0.2)' }}
                 >
                   {loading ? (
                     <>
@@ -344,7 +344,7 @@ export default function LoginPage() {
                     color: '#f0f2f5',
                     fontSize: '0.8rem',
                     fontWeight: 600,
-                    fontFamily: "'Inter', system-ui, sans-serif",
+                    fontFamily: "'Inter Tight', system-ui, sans-serif",
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
@@ -365,7 +365,7 @@ export default function LoginPage() {
                     color: '#f0f2f5',
                     fontSize: '0.8rem',
                     fontWeight: 600,
-                    fontFamily: "'Inter', system-ui, sans-serif",
+                    fontFamily: "'Inter Tight', system-ui, sans-serif",
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
@@ -384,7 +384,7 @@ export default function LoginPage() {
 
             <p style={{ textAlign: 'center', color: '#4a5568', fontSize: '0.82rem', marginTop: '24px' }}>
               New here?{' '}
-              <Link href="/signup" style={{ color: '#10b981', fontWeight: 600, textDecoration: 'none' }}>
+              <Link href="/signup" style={{ color: '#C07A58', fontWeight: 600, textDecoration: 'none' }}>
                 Create an account <ArrowRight size={12} style={{ display: 'inline', verticalAlign: 'middle' }} />
               </Link>
             </p>
@@ -397,7 +397,7 @@ export default function LoginPage() {
           flexDirection: 'column',
           justifyContent: 'center',
           padding: '60px',
-          background: 'linear-gradient(135deg, rgba(16,185,129,0.04) 0%, rgba(5,150,105,0.02) 50%, rgba(13,148,136,0.04) 100%)',
+          background: 'linear-gradient(135deg, rgba(192,122,88,0.04) 0%, rgba(5,150,105,0.02) 50%, rgba(13,148,136,0.04) 100%)',
           borderLeft: '1px solid rgba(255,255,255,0.05)',
           position: 'relative',
           overflow: 'hidden',
@@ -408,7 +408,7 @@ export default function LoginPage() {
             right: '10%',
             width: '300px',
             height: '300px',
-            background: 'radial-gradient(circle, rgba(16,185,129,0.1) 0%, transparent 70%)',
+            background: 'radial-gradient(circle, rgba(192,122,88,0.1) 0%, transparent 70%)',
             borderRadius: '50%',
             pointerEvents: 'none',
           }} />

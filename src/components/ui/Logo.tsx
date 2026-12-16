@@ -34,17 +34,17 @@ export function LogoMark({ size = 32 }: { size?: number }) {
     >
       <defs>
         <linearGradient id={bgId} x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#0f2922" />
-          <stop offset="100%" stopColor="#071310" />
+          <stop offset="0%" stopColor="#2A211B" />
+          <stop offset="100%" stopColor="#15120F" />
         </linearGradient>
         <linearGradient id={accentId} x1="9" y1="9" x2="31" y2="31" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#6ee7b7" />
-          <stop offset="50%" stopColor="#10b981" />
-          <stop offset="100%" stopColor="#059669" />
+          <stop offset="0%" stopColor="#E5A98A" />
+          <stop offset="50%" stopColor="#C07A58" />
+          <stop offset="100%" stopColor="#A46243" />
         </linearGradient>
         <radialGradient id={glowId} cx="50%" cy="35%" r="55%">
-          <stop offset="0%" stopColor="#10b981" stopOpacity="0.28" />
-          <stop offset="100%" stopColor="#10b981" stopOpacity="0" />
+          <stop offset="0%" stopColor="#C07A58" stopOpacity="0.28" />
+          <stop offset="100%" stopColor="#C07A58" stopOpacity="0" />
         </radialGradient>
       </defs>
 
@@ -69,8 +69,8 @@ export function LogoMark({ size = 32 }: { size?: number }) {
       />
 
       {/* Precision UI node / AI spark accent */}
-      <circle cx="29.5" cy="11.5" r="2.2" fill="#6ee7b7" />
-      <circle cx="10.5" cy="28.5" r="1.6" fill="#34d399" fillOpacity="0.7" />
+      <circle cx="29.5" cy="11.5" r="2.2" fill="#E5A98A" />
+      <circle cx="10.5" cy="28.5" r="1.6" fill="#C07A58" fillOpacity="0.75" />
     </svg>
   )
 }
@@ -94,10 +94,10 @@ export function Logo({ size = 'md', showText = true, iconOnly = false }: LogoPro
       <LogoMark size={box} />
       {!iconOnly && showText && (
         <span style={{ display: 'inline-flex', alignItems: 'baseline' }}>
-          <span style={{ color: '#f0f2f5' }}>Simply</span>
+          <span style={{ color: '#F2EEE8' }}>Simply</span>
           <span
             style={{
-              background: 'linear-gradient(135deg, #6ee7b7 0%, #10b981 100%)',
+              background: 'linear-gradient(135deg, #E5A98A 0%, #C07A58 100%)',
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
               fontWeight: 800,

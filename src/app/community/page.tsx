@@ -76,8 +76,8 @@ export default function CommunityPage() {
   return (
     <div style={{
       minHeight: '100vh',
-      background: 'radial-gradient(ellipse 80% 45% at 50% -10%, rgba(16,185,129,0.12), transparent 65%), #09090b',
-      fontFamily: "'Inter', system-ui, sans-serif",
+      background: 'radial-gradient(ellipse 80% 45% at 50% -10%, rgba(192,122,88,0.12), transparent 65%), #15120F',
+      fontFamily: "'Inter Tight', system-ui, sans-serif",
       color: '#f0f2f5',
     }}>
       <div style={{
@@ -116,18 +116,18 @@ export default function CommunityPage() {
                   border: '1px solid rgba(255,255,255,0.08)', borderRadius: '10px',
                   background: 'rgba(255,255,255,0.03)', color: '#f0f2f5',
                   fontSize: '0.82rem', fontWeight: 500, outline: 'none',
-                  fontFamily: "'Inter', system-ui, sans-serif", boxSizing: 'border-box',
+                  fontFamily: "'Inter Tight', system-ui, sans-serif", boxSizing: 'border-box',
                 }}
-                onFocus={(e) => { e.target.style.borderColor = 'rgba(16,185,129,0.4)'; e.target.style.boxShadow = '0 0 0 3px rgba(16,185,129,0.08)' }}
+                onFocus={(e) => { e.target.style.borderColor = 'rgba(192,122,88,0.4)'; e.target.style.boxShadow = '0 0 0 3px rgba(192,122,88,0.08)' }}
                 onBlur={(e) => { e.target.style.borderColor = 'rgba(255,255,255,0.08)'; e.target.style.boxShadow = 'none' }}
               />
             </div>
             <Link href="/dashboard" style={{
               display: 'inline-flex', alignItems: 'center', gap: '6px',
               padding: '0 16px', height: '38px', borderRadius: '10px',
-              background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+              background: 'linear-gradient(135deg, #C07A58 0%, #A46243 100%)',
               color: 'white', textDecoration: 'none', fontSize: '0.8rem', fontWeight: 700,
-              boxShadow: '0 0 20px rgba(16,185,129,0.2)',
+              boxShadow: '0 0 20px rgba(192,122,88,0.2)',
             }}>
               <Sparkles size={14} /> Create UI
             </Link>
@@ -143,7 +143,7 @@ export default function CommunityPage() {
           <div>
             <h1 style={{
               fontSize: '1.75rem', fontWeight: 800, letterSpacing: '-0.03em', margin: '0 0 6px',
-              background: 'linear-gradient(135deg, #f0f2f5 30%, #6ee7b7 100%)',
+              background: 'linear-gradient(135deg, #f0f2f5 30%, #E5A98A 100%)',
               WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
             }}>
               Community Gallery
@@ -163,8 +163,8 @@ export default function CommunityPage() {
                   style={{
                     padding: '6px 14px', borderRadius: '7px', border: 'none', cursor: 'pointer',
                     fontSize: '0.76rem', fontWeight: 600, fontFamily: 'inherit',
-                    background: active ? 'rgba(16,185,129,0.16)' : 'transparent',
-                    color: active ? '#34d399' : '#8b96a5',
+                    background: active ? 'rgba(192,122,88,0.16)' : 'transparent',
+                    color: active ? '#D68D6A' : '#8b96a5',
                     transition: 'all 0.15s',
                   }}
                 >
@@ -202,9 +202,9 @@ export default function CommunityPage() {
               <Link href="/" style={{
                 display: 'inline-flex', alignItems: 'center', gap: '8px', marginTop: '12px',
                 padding: '10px 20px', borderRadius: '12px',
-                background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                background: 'linear-gradient(135deg, #C07A58 0%, #A46243 100%)',
                 color: 'white', textDecoration: 'none', fontSize: '0.85rem', fontWeight: 700,
-                boxShadow: '0 0 20px rgba(16,185,129,0.2)',
+                boxShadow: '0 0 20px rgba(192,122,88,0.2)',
               }}>
                 <Sparkles size={16} /> Build & Share
               </Link>
@@ -232,8 +232,8 @@ export default function CommunityPage() {
                   overflow: 'hidden',
                 }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.borderColor = 'rgba(16,185,129,0.35)'
-                    e.currentTarget.style.background = 'rgba(16,185,129,0.04)'
+                    e.currentTarget.style.borderColor = 'rgba(192,122,88,0.35)'
+                    e.currentTarget.style.background = 'rgba(192,122,88,0.04)'
                     e.currentTarget.style.transform = 'translateY(-3px)'
                     e.currentTarget.style.boxShadow = '0 16px 40px rgba(0,0,0,0.45)'
                   }}
@@ -250,7 +250,7 @@ export default function CommunityPage() {
                     padding: '12px 14px',
                     background: isHtml
                       ? 'radial-gradient(circle at 80% 20%, rgba(59,130,246,0.14), transparent 55%), linear-gradient(180deg, rgba(255,255,255,0.03), rgba(0,0,0,0.2))'
-                      : 'radial-gradient(circle at 80% 20%, rgba(16,185,129,0.16), transparent 55%), linear-gradient(180deg, rgba(255,255,255,0.03), rgba(0,0,0,0.2))',
+                      : 'radial-gradient(circle at 80% 20%, rgba(192,122,88,0.16), transparent 55%), linear-gradient(180deg, rgba(255,255,255,0.03), rgba(0,0,0,0.2))',
                     borderBottom: '1px solid rgba(255,255,255,0.06)',
                     display: 'flex',
                     flexDirection: 'column',
@@ -266,9 +266,9 @@ export default function CommunityPage() {
                         display: 'inline-flex', alignItems: 'center', gap: '4px',
                         fontSize: '0.62rem', fontWeight: 700, letterSpacing: '0.05em',
                         padding: '3px 8px', borderRadius: '9999px',
-                        background: isHtml ? 'rgba(59,130,246,0.14)' : 'rgba(16,185,129,0.14)',
-                        color: isHtml ? '#93c5fd' : '#34d399',
-                        border: isHtml ? '1px solid rgba(59,130,246,0.22)' : '1px solid rgba(16,185,129,0.22)',
+                        background: isHtml ? 'rgba(59,130,246,0.14)' : 'rgba(192,122,88,0.14)',
+                        color: isHtml ? '#93c5fd' : '#D68D6A',
+                        border: isHtml ? '1px solid rgba(59,130,246,0.22)' : '1px solid rgba(192,122,88,0.22)',
                       }}>
                         {isHtml ? <Monitor size={10} /> : <Code2 size={10} />}
                         {isHtml ? 'HTML APP' : 'REACT TSX'}
@@ -297,7 +297,7 @@ export default function CommunityPage() {
                       ) : (
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', width: '100%' }}>
                           <div style={{ flex: 1, height: '28px', borderRadius: '7px', background: 'rgba(255,255,255,0.035)', border: '1px solid rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', padding: '0 10px', gap: '6px' }}>
-                            <Layers size={12} style={{ color: isHtml ? '#60a5fa' : '#34d399' }} />
+                            <Layers size={12} style={{ color: isHtml ? '#60a5fa' : '#D68D6A' }} />
                             <span style={{ fontSize: '0.68rem', color: '#94a3b8', fontWeight: 500 }}>Interactive Live Preview</span>
                           </div>
                         </div>
@@ -332,7 +332,7 @@ export default function CommunityPage() {
                       <span style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#cbd5e1', fontWeight: 600 }}>
                         <span style={{
                           width: 20, height: 20, borderRadius: '50%',
-                          background: 'linear-gradient(135deg, #10b981, #059669)',
+                          background: 'linear-gradient(135deg, #C07A58, #A46243)',
                           color: 'white', fontSize: '0.58rem', fontWeight: 800,
                           display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                         }}>
@@ -346,7 +346,7 @@ export default function CommunityPage() {
                       <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                         <MessageCircle size={13} /> {item.commentCount}
                       </span>
-                      <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: '3px', color: '#34d399', fontWeight: 600 }}>
+                      <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: '3px', color: '#D68D6A', fontWeight: 600 }}>
                         Open <ArrowUpRight size={13} />
                       </span>
                     </div>

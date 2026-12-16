@@ -3,17 +3,89 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import {
-  Sparkles, Zap, Users, ShieldCheck, Github,
-  ArrowRight, Code2, Eye, Download, Layers, Rocket
-} from 'lucide-react'
-import { Logo } from '@/components/ui/Logo'
+import { ArrowRight, Sliders, Code2, Sparkles, Layers } from 'lucide-react'
 import { safeGetUser, StoredUser } from '@/lib/storage'
+
+const SHOWCASE = [
+  {
+    num: '01 / 04',
+    title: 'Cliffside\nStudio',
+    tag: 'REACT TSX · 0-TOKEN EDIT',
+    metric: '1.2s',
+    metricLabel: 'Average first render',
+    desc: 'Structured React components with adaptive palettes, glass surfaces, and instant sandboxed live preview.',
+  },
+  {
+    num: '02 / 04',
+    title: 'Telemetry\nConsole',
+    tag: 'DASHBOARD · INTERACTIVE',
+    metric: '17',
+    metricLabel: 'Built-in UI primitives',
+    desc: 'KPI grids, charts, sortable tables, and slide-over modals wired together from a single natural-language brief.',
+  },
+  {
+    num: '03 / 04',
+    title: 'Standalone\nHTML App',
+    tag: 'FULL APP · OFFLINE READY',
+    metric: '100%',
+    metricLabel: 'Self-contained export',
+    desc: 'Zero-dependency interactive web apps with local persistence, exported as clean HTML or a full Next.js project ZIP.',
+  },
+  {
+    num: '04 / 04',
+    title: 'Community\nRemixes',
+    tag: 'SHARED · PROMPT SYNTHESIS',
+    metric: '0 tok',
+    metricLabel: 'Visual palette & copy edits',
+    desc: 'Preview community builds in an isolated sandbox, inspect syntax-highlighted code, or generate a reusable AI prompt.',
+  },
+]
+
+const STAGES = [
+  {
+    badge: '01',
+    label: 'Stage / Intent',
+    title: ['It starts in plain', 'language, not boilerplate.'],
+    desc: 'Describe the product, mood, and interactions. The planner selects the layout and adaptive color system before a single line of JSX is written.',
+    bullets: ['Intent & layout planning', 'Adaptive domain palette', 'Zero-config setup'],
+    previewTitle: 'Intent → Blueprint',
+    previewSub: 'Structured layout & component graph',
+  },
+  {
+    badge: '02',
+    label: 'Stage / Build',
+    title: ['Clean TSX & HTML,', 'rendered in a true sandbox.'],
+    desc: 'Every generated interface compiles in-browser inside an isolated opaque-origin sandbox with instant error boundaries and version snapshots.',
+    bullets: ['Isolated iframe sandbox', 'Auto-saved version history', 'Instant rollback'],
+    previewTitle: 'Live Sandboxed Preview',
+    previewSub: 'React 18 + local runtime',
+  },
+  {
+    badge: '03',
+    label: 'Stage / Control',
+    title: ['Refine visually,', 'without burning tokens.'],
+    desc: 'Switch to Visual Edit to swap accent palettes, tune surface radius, and rewrite headings or button labels deterministically with zero AI tokens.',
+    bullets: ['0-token palette & radius', 'Direct copy editor', 'Targeted line-hint AI edits'],
+    previewTitle: 'LTNC Visual Control',
+    previewSub: '0 AI tokens consumed',
+  },
+  {
+    badge: '04',
+    label: 'Stage / Handover',
+    title: ['Done means', 'ready to ship.'],
+    desc: 'Inspect syntax-highlighted source, download a complete Next.js ZIP bundle, or publish directly to the community gallery.',
+    bullets: ['One-click ZIP export', 'Community prompt generator', 'Production Postgres sync'],
+    previewTitle: 'Export & Community',
+    previewSub: 'Full ownership of your code',
+  },
+]
 
 export default function LandingPage() {
   const router = useRouter()
   const [mounted, setMounted] = useState(false)
   const [user, setUser] = useState<StoredUser | null>(null)
+  const [activeStage, setActiveStage] = useState(0)
+  const [blueprintMode, setBlueprintMode] = useState<'sketch' | 'finished'>('finished')
 
   useEffect(() => {
     setMounted(true)
@@ -21,263 +93,583 @@ export default function LandingPage() {
     if (u) setUser(u)
   }, [])
 
-  const features = [
-    { icon: <Zap size={20} />, title: 'AI-Powered Generation', desc: 'Describe what you want in plain English. SimplyUI generates production-ready React/TSX code instantly.' },
-    { icon: <Layers size={20} />, title: 'Version Control Built-in', desc: 'Every generation is a new version. Roll back, restore, or fork any point in your project history.' },
-    { icon: <Users size={20} />, title: 'Community Gallery', desc: 'Share your UIs, remix what others built, and get inspired by the community.' },
-    { icon: <Code2 size={20} />, title: 'Live Preview', desc: 'See your UI come to life instantly with hot-reloading preview. No refresh needed.' },
-    { icon: <Download size={20} />, title: 'ZIP Export', desc: 'Download production-ready projects with full folder structure. Ready to deploy.' },
-    { icon: <ShieldCheck size={20} />, title: 'Private Workspace', desc: 'Your projects stay private. Auto-saved, versioned, and accessible only to you.' },
-  ]
-
-  const steps = [
-    { num: '1', title: 'Describe', desc: 'Tell SimplyUI what you want to build in plain English.' },
-    { num: '2', title: 'Generate', desc: 'AI creates production-ready code with live preview.' },
-    { num: '3', title: 'Iterate', desc: 'Refine with natural language. Every change is a new version.' },
-    { num: '4', title: 'Export', desc: 'Download as ZIP or share with the community.' },
-  ]
+  const currentStage = STAGES[activeStage]
 
   return (
     <div style={{
       minHeight: '100vh',
-      background: '#09090b',
-      fontFamily: "'Inter', system-ui, sans-serif",
-      color: '#f0f2f5',
+      background: '#15120F',
+      color: '#F2EEE8',
+      fontFamily: "'Inter Tight', system-ui, -apple-system, sans-serif",
+      overflowX: 'hidden',
     }}>
-      {/* NAV */}
+      {/* FLOATING PILL NAV */}
       <nav style={{
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        padding: '16px 32px', borderBottom: '1px solid rgba(255,255,255,0.06)',
-        backdropFilter: 'blur(12px)', position: 'sticky', top: 0, zIndex: 50,
-        background: 'rgba(9,9,11,0.8)',
+        position: 'fixed',
+        top: 18,
+        left: '50%',
+        transform: 'translateX(-50%)',
+        zIndex: 50,
+        display: 'flex',
+        alignItems: 'center',
+        gap: 4,
+        background: 'rgba(30, 25, 21, 0.94)',
+        border: '1px solid rgba(242, 238, 232, 0.14)',
+        borderRadius: 999,
+        padding: '5px 5px 5px 16px',
+        color: '#F2EEE8',
+        fontSize: '12.5px',
+        whiteSpace: 'nowrap',
+        backdropFilter: 'blur(14px)',
+        boxShadow: '0 12px 36px rgba(0,0,0,0.28)',
       }}>
-        <Link href="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
-          <Logo size="md" />
+        <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginRight: 12, fontWeight: 700, letterSpacing: '-0.02em' }}>
+          <svg width="24" height="14" viewBox="0 0 26 14" fill="none" aria-hidden="true">
+            <path d="M1 9c3-5 5-5 8 0s5 5 8 0 5-5 8 0" stroke="#C07A58" strokeWidth="1.8" strokeLinecap="round" />
+          </svg>
+          <span>SimplyUI</span>
         </Link>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <Link href="/community" style={{
-            padding: '8px 16px', borderRadius: 9999, fontSize: '0.82rem', fontWeight: 500,
-            color: '#8b96a5', textDecoration: 'none', transition: 'color 0.2s',
-          }}>Community</Link>
-          {user ? (
-            <button onClick={() => router.push('/dashboard')} style={{
-              padding: '8px 20px', borderRadius: 9999, fontSize: '0.82rem', fontWeight: 600,
-              border: 'none', background: 'linear-gradient(135deg, #10b981, #059669)',
-              color: 'white', cursor: 'pointer',
-              boxShadow: '0 0 16px rgba(16,185,129,0.2)',
-              display: 'flex', alignItems: 'center', gap: 6,
-            }}>
-              Dashboard <ArrowRight size={14} />
-            </button>
-          ) : (
-            <>
-              <Link href="/login" style={{
-                padding: '8px 16px', borderRadius: 9999, fontSize: '0.82rem', fontWeight: 500,
-                color: '#8b96a5', textDecoration: 'none',
-              }}>Sign in</Link>
-              <Link href="/signup" style={{
-                padding: '8px 20px', borderRadius: 9999, fontSize: '0.82rem', fontWeight: 600,
-                border: 'none', background: 'linear-gradient(135deg, #10b981, #059669)',
-                color: 'white', textDecoration: 'none',
-                boxShadow: '0 0 16px rgba(16,185,129,0.2)',
-              }}>
-                Get started
-              </Link>
-            </>
-          )}
-        </div>
+        <a href="#process" style={{ padding: '7px 12px', opacity: 0.82, fontWeight: 500 }}>Process</a>
+        <a href="#proof" style={{ padding: '7px 12px', opacity: 0.82, fontWeight: 500 }}>Architecture</a>
+        <a href="#gallery" style={{ padding: '7px 12px', opacity: 0.82, fontWeight: 500 }}>Showcase</a>
+        <Link href="/community" style={{ padding: '7px 12px', opacity: 0.82, fontWeight: 500 }}>Community</Link>
+        <button
+          onClick={() => router.push(user ? '/dashboard' : '/signup')}
+          style={{
+            marginLeft: 6,
+            background: '#F2EEE8',
+            color: '#2A211B',
+            border: 'none',
+            borderRadius: 999,
+            padding: '7px 15px',
+            fontWeight: 600,
+            fontSize: '12.5px',
+            cursor: 'pointer',
+          }}
+        >
+          {user ? 'Open Studio' : 'Get started'}
+        </button>
       </nav>
 
-      {/* HERO */}
+      {/* HERO (WARM SAND) */}
       <section style={{
-        display: 'flex', flexDirection: 'column', alignItems: 'center',
-        textAlign: 'center', padding: '80px 24px 60px', position: 'relative',
-        overflow: 'hidden',
+        background: 'radial-gradient(ellipse 70% 60% at 80% 35%, rgba(192,122,88,0.16), transparent 65%), #EDE3D8',
+        color: '#2A211B',
+        minHeight: '94vh',
+        padding: '130px clamp(24px, 6.5vw, 100px) 84px',
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+        alignItems: 'center',
+        gap: '48px',
       }}>
         <div style={{
-          position: 'absolute', top: '10%', left: '50%', transform: 'translateX(-50%)',
-          width: '600px', height: '600px',
-          background: 'radial-gradient(circle, rgba(16,185,129,0.06) 0%, transparent 70%)',
-          borderRadius: '50%', pointerEvents: 'none',
-        }} />
-        <div style={{
-          opacity: mounted ? 1 : 0, transform: mounted ? 'translateY(0)' : 'translateY(30px)',
-          transition: 'all 0.8s cubic-bezier(0.16,1,0.3,1)',
+          maxWidth: 560,
+          opacity: mounted ? 1 : 0,
+          transform: mounted ? 'none' : 'translateY(14px)',
+          transition: 'opacity 0.6s cubic-bezier(.2,.8,.2,1), transform 0.6s cubic-bezier(.2,.8,.2,1)',
         }}>
           <div style={{
-            display: 'inline-flex', alignItems: 'center', gap: 6,
-            padding: '6px 14px', borderRadius: 9999,
-            border: '1px solid rgba(16,185,129,0.2)',
-            background: 'rgba(16,185,129,0.06)',
-            fontSize: '0.78rem', color: '#34d399', fontWeight: 500, marginBottom: 24,
+            fontSize: 11,
+            letterSpacing: '0.28em',
+            textTransform: 'uppercase',
+            color: '#C07A58',
+            fontWeight: 600,
+            marginBottom: 22,
           }}>
-            <Sparkles size={14} /> AI-Powered UI Studio
+            AI-Powered Architectural UI Studio
           </div>
+
           <h1 style={{
-            fontSize: 'clamp(2.5rem, 6vw, 4.2rem)', fontWeight: 900,
-            letterSpacing: '-0.04em', lineHeight: 1.1, maxWidth: 800, margin: '0 auto 20px',
-            background: 'linear-gradient(135deg, #f0f2f5 0%, #10b981 40%, #34d399 70%, #f0f2f5 100%)',
-            WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
+            fontSize: 'clamp(42px, 5.2vw, 72px)',
+            fontWeight: 300,
+            lineHeight: 1.06,
+            letterSpacing: '-0.03em',
+            marginBottom: 28,
           }}>
-            Build, save, and remix UIs with AI
+            <span style={{ display: 'block', color: '#8B7F74' }}>Sketched in words,</span>
+            <span style={{ display: 'block', color: '#2A211B', fontWeight: 500 }}>and built to ship —</span>
           </h1>
+
           <p style={{
-            fontSize: '1.1rem', color: '#8b96a5', lineHeight: 1.7,
-            maxWidth: 600, margin: '0 auto 36px',
+            fontSize: '15.5px',
+            lineHeight: 1.65,
+            color: '#6F645B',
+            maxWidth: 410,
+            marginBottom: 36,
           }}>
-            Describe what you want in plain English. SimplyUI generates production-ready React components with live preview, version control, and one-click export.
+            Describe an interface in plain English. SimplyUI plans the layout, renders it in an isolated sandbox, and lets you refine colors and copy with zero AI tokens.
           </p>
-          <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-            <button onClick={() => router.push(user ? '/dashboard' : '/signup')} style={{
-              padding: '14px 32px', borderRadius: 9999, fontSize: '0.92rem', fontWeight: 700,
-              border: 'none', background: 'linear-gradient(135deg, #10b981, #059669)',
-              color: 'white', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8,
-              boxShadow: '0 0 30px rgba(16,185,129,0.25)',
-              transition: 'transform 0.2s, box-shadow 0.2s',
-            }}
-              onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 0 40px rgba(16,185,129,0.35)' }}
-              onMouseLeave={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '0 0 30px rgba(16,185,129,0.25)' }}
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 22, flexWrap: 'wrap' }}>
+            <button
+              onClick={() => router.push(user ? '/dashboard' : '/signup')}
+              style={{
+                background: '#2A211B',
+                color: '#EDE3D8',
+                border: 'none',
+                borderRadius: 999,
+                padding: '13px 26px',
+                fontSize: '14px',
+                fontWeight: 500,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                cursor: 'pointer',
+                boxShadow: '0 10px 28px rgba(42,33,27,0.18)',
+              }}
             >
-              {user ? 'Go to Dashboard' : 'Start building'} <Rocket size={16} />
+              {user ? 'Open workspace' : 'Start building'} <ArrowRight size={15} />
             </button>
             <Link href="/community" style={{
-              padding: '14px 32px', borderRadius: 9999, fontSize: '0.92rem', fontWeight: 600,
-              border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.03)',
-              color: '#f0f2f5', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 8,
-              transition: 'background 0.2s',
-            }}
-              onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.06)'}
-              onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.03)'}
-            >
-              Browse gallery <Eye size={16} />
+              fontSize: '14px',
+              color: '#6F645B',
+              fontWeight: 500,
+              borderBottom: '1px solid rgba(42,33,27,0.28)',
+              paddingBottom: 3,
+            }}>
+              See community work
             </Link>
           </div>
         </div>
-      </section>
 
-      {/* HOW IT WORKS */}
-      <section style={{ padding: '60px 24px', borderTop: '1px solid rgba(255,255,255,0.04)' }}>
-        <div style={{ maxWidth: 1000, margin: '0 auto' }}>
-          <h2 style={{
-            textAlign: 'center', fontSize: '1.8rem', fontWeight: 800,
-            letterSpacing: '-0.03em', marginBottom: 48,
-          }}>
-            How it works
-          </h2>
+        {/* Interactive Blueprint -> Finished Villa UI Card */}
+        <div style={{
+          background: blueprintMode === 'finished' ? '#15120F' : '#F4EDE4',
+          color: blueprintMode === 'finished' ? '#F2EEE8' : '#2A211B',
+          border: blueprintMode === 'finished' ? '1px solid rgba(42,33,27,0.25)' : '1px dashed rgba(42,33,27,0.28)',
+          borderRadius: 18,
+          padding: 24,
+          boxShadow: '0 30px 70px rgba(42,33,27,0.16)',
+          transition: 'all 0.45s cubic-bezier(.2,.8,.2,1)',
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
+            <span style={{ fontSize: 11, letterSpacing: '0.24em', textTransform: 'uppercase', opacity: 0.65 }}>
+              {blueprintMode === 'finished' ? '02 / Rendered Surface' : '01 / Pencil Wireframe'}
+            </span>
+            <div style={{
+              display: 'inline-flex',
+              background: blueprintMode === 'finished' ? 'rgba(242,238,232,0.08)' : 'rgba(42,33,27,0.08)',
+              borderRadius: 999,
+              padding: 3,
+              gap: 3,
+            }}>
+              {(['sketch', 'finished'] as const).map(mode => (
+                <button
+                  key={mode}
+                  onClick={() => setBlueprintMode(mode)}
+                  style={{
+                    border: 'none',
+                    borderRadius: 999,
+                    padding: '5px 12px',
+                    fontSize: 11,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    background: blueprintMode === mode ? '#C07A58' : 'transparent',
+                    color: blueprintMode === mode ? '#15120F' : 'inherit',
+                    transition: 'all 0.2s',
+                  }}
+                >
+                  {mode === 'sketch' ? 'Sketch' : 'Finished'}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Mini Architectural Preview */}
           <div style={{
-            display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-            gap: 24,
+            borderRadius: 12,
+            padding: 20,
+            background: blueprintMode === 'finished' ? 'rgba(242,238,232,0.03)' : 'transparent',
+            border: blueprintMode === 'finished' ? '1px solid rgba(242,238,232,0.10)' : '1px dashed rgba(42,33,27,0.22)',
           }}>
-            {steps.map((step, i) => (
-              <div key={i} style={{
-                textAlign: 'center', padding: 24,
-                opacity: mounted ? 1 : 0, transform: mounted ? 'translateY(0)' : 'translateY(20px)',
-                transition: `all 0.6s cubic-bezier(0.16,1,0.3,1) ${i * 0.1}s`,
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
+              <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: '-0.01em' }}>Saltline / Cliff House</span>
+              <span style={{
+                fontSize: 10,
+                padding: '3px 8px',
+                borderRadius: 4,
+                background: blueprintMode === 'finished' ? '#C07A58' : 'rgba(42,33,27,0.12)',
+                color: blueprintMode === 'finished' ? '#15120F' : '#2A211B',
+                fontWeight: 700,
+                letterSpacing: '0.12em',
               }}>
-                <div style={{
-                  width: 48, height: 48, borderRadius: 16,
-                  background: 'linear-gradient(135deg, rgba(16,185,129,0.12), rgba(5,150,105,0.06))',
-                  border: '1px solid rgba(16,185,129,0.15)',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  margin: '0 auto 16px',
-                  fontSize: '1.1rem', fontWeight: 800, color: '#34d399',
+                {blueprintMode === 'finished' ? 'LIVE' : 'DRAFT'}
+              </span>
+            </div>
+            <div style={{
+              fontSize: 24,
+              fontWeight: 500,
+              letterSpacing: '-0.025em',
+              lineHeight: 1.15,
+              marginBottom: 14,
+            }}>
+              Warm stone, glass, and{' '}
+              <span style={{ color: '#C07A58' }}>zero-token</span> control.
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, marginTop: 18 }}>
+              {[
+                { k: 'Palette', v: 'Terracotta' },
+                { k: 'Tokens', v: '0 used' },
+                { k: 'Export', v: 'Next.js' },
+              ].map((cell, i) => (
+                <div key={i} style={{
+                  padding: '10px 12px',
+                  borderRadius: 8,
+                  border: blueprintMode === 'finished' ? '1px solid rgba(242,238,232,0.10)' : '1px dashed rgba(42,33,27,0.22)',
                 }}>
-                  {step.num}
+                  <div style={{ fontSize: 10, opacity: 0.55, textTransform: 'uppercase', letterSpacing: '0.16em' }}>{cell.k}</div>
+                  <div style={{ fontSize: 13, fontWeight: 600, marginTop: 4 }}>{cell.v}</div>
                 </div>
-                <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: 6 }}>{step.title}</h3>
-                <p style={{ fontSize: '0.82rem', color: '#6b7280', lineHeight: 1.6 }}>{step.desc}</p>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* FEATURES */}
-      <section style={{ padding: '60px 24px', borderTop: '1px solid rgba(255,255,255,0.04)' }}>
-        <div style={{ maxWidth: 1000, margin: '0 auto' }}>
+      {/* PROOF SECTION (DARK #15120F) */}
+      <section id="proof" style={{ padding: '130px clamp(24px, 6.5vw, 100px) 48px', background: '#15120F' }}>
+        <div style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'flex-end',
+          flexWrap: 'wrap',
+          gap: 32,
+        }}>
           <h2 style={{
-            textAlign: 'center', fontSize: '1.8rem', fontWeight: 800,
-            letterSpacing: '-0.03em', marginBottom: 48,
+            fontSize: 'clamp(36px, 4.4vw, 64px)',
+            fontWeight: 400,
+            lineHeight: 1.05,
+            letterSpacing: '-0.03em',
           }}>
-            Everything you need
+            <span style={{ display: 'block' }}>Designed in seconds,</span>
+            <span style={{ display: 'block', color: 'rgba(242,238,232,0.55)' }}>
+              and shipping <span style={{ color: '#C07A58' }}>today.</span>
+            </span>
           </h2>
-          <div style={{
-            display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-            gap: 20,
+          <p style={{
+            maxWidth: 360,
+            fontSize: 14,
+            lineHeight: 1.65,
+            color: 'rgba(242,238,232,0.6)',
           }}>
-            {features.map((f, i) => (
-              <div key={i} style={{
-                padding: 24, borderRadius: 16,
-                border: '1px solid rgba(255,255,255,0.06)',
-                background: 'rgba(255,255,255,0.02)',
-                transition: 'all 0.2s',
-                opacity: mounted ? 1 : 0, transform: mounted ? 'translateY(0)' : 'translateY(20px)',
-                transitionDelay: `${i * 0.05}s`,
-              }}
-                onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(16,185,129,0.2)'; e.currentTarget.style.background = 'rgba(16,185,129,0.04)' }}
-                onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.06)'; e.currentTarget.style.background = 'rgba(255,255,255,0.02)' }}
-              >
-                <div style={{
-                  width: 36, height: 36, borderRadius: 10,
-                  background: 'rgba(16,185,129,0.1)',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  color: '#34d399', marginBottom: 12,
-                }}>
-                  {f.icon}
-                </div>
-                <h3 style={{ fontSize: '0.92rem', fontWeight: 700, marginBottom: 6 }}>{f.title}</h3>
-                <p style={{ fontSize: '0.8rem', color: '#6b7280', lineHeight: 1.6 }}>{f.desc}</p>
+            A studio built for speed without sacrificing craft — AI generates the structural foundation, and you control every detail visually.
+          </p>
+        </div>
+
+        {/* 4-Column Hairline Stats */}
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+          marginTop: 64,
+          border: '1px solid rgba(242,238,232,0.14)',
+          borderRadius: 12,
+          overflow: 'hidden',
+        }}>
+          {[
+            { val: '0-Token', lbl: 'Visual & copy edits' },
+            { val: '17+', lbl: 'UI primitives included' },
+            { val: '2 Modes', lbl: 'React TSX & HTML apps' },
+            { val: '100%', lbl: 'Exportable Next.js ZIP' },
+          ].map((st, idx) => (
+            <div key={idx} style={{
+              padding: '26px 28px',
+              borderLeft: idx > 0 ? '1px solid rgba(242,238,232,0.14)' : 'none',
+            }}>
+              <div style={{ fontSize: 30, fontWeight: 500, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' }}>
+                {st.val}
               </div>
-            ))}
-          </div>
+              <div style={{
+                marginTop: 8,
+                fontSize: 10.5,
+                letterSpacing: '0.24em',
+                textTransform: 'uppercase',
+                color: 'rgba(242,238,232,0.5)',
+              }}>
+                {st.lbl}
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* CTA */}
-      <section style={{
-        padding: '80px 24px', textAlign: 'center',
-        borderTop: '1px solid rgba(255,255,255,0.04)',
-        position: 'relative', overflow: 'hidden',
+      {/* SHOWCASE GALLERY */}
+      <section id="gallery" style={{ padding: '96px clamp(24px, 6.5vw, 100px)', background: '#15120F' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 42, flexWrap: 'wrap', gap: 16 }}>
+          <div style={{ fontSize: 11, letterSpacing: '0.32em', textTransform: 'uppercase', color: 'rgba(242,238,232,0.62)' }}>
+            Selected Capabilities · 04
+          </div>
+          <Link href="/community" style={{
+            fontSize: 11,
+            letterSpacing: '0.24em',
+            textTransform: 'uppercase',
+            color: '#C07A58',
+            borderBottom: '1px solid rgba(192,122,88,0.45)',
+            paddingBottom: 4,
+          }}>
+            Explore Community →
+          </Link>
+        </div>
+
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+          gap: 20,
+        }}>
+          {SHOWCASE.map((item, idx) => (
+            <div key={idx} style={{
+              background: '#1D1916',
+              border: '1px solid rgba(242,238,232,0.10)',
+              borderRadius: 14,
+              padding: 28,
+              display: 'flex',
+              flexDirection: 'column',
+            }}>
+              <div style={{ fontSize: 11, letterSpacing: '0.32em', textTransform: 'uppercase', color: 'rgba(242,238,232,0.58)' }}>
+                {item.num}
+              </div>
+              <h3 style={{
+                fontSize: 34,
+                fontWeight: 500,
+                lineHeight: 1.0,
+                letterSpacing: '-0.02em',
+                textTransform: 'uppercase',
+                margin: '16px 0 22px',
+                whiteSpace: 'pre-line',
+              }}>
+                {item.title}
+              </h3>
+              <hr style={{ border: 'none', borderTop: '1px solid rgba(242,238,232,0.16)', marginBottom: 16 }} />
+              <div style={{ fontSize: 10.5, letterSpacing: '0.24em', textTransform: 'uppercase', color: 'rgba(242,238,232,0.5)' }}>
+                {item.metricLabel}
+              </div>
+              <div style={{ fontSize: 30, fontWeight: 400, color: '#C07A58', margin: '6px 0 14px', fontVariantNumeric: 'tabular-nums' }}>
+                {item.metric}
+              </div>
+              <p style={{ fontSize: 14, lineHeight: 1.6, color: 'rgba(242,238,232,0.66)', marginBottom: 24, flex: 1 }}>
+                {item.desc}
+              </p>
+              <Link href={user ? '/dashboard' : '/signup'} style={{
+                alignSelf: 'flex-start',
+                fontSize: 11,
+                letterSpacing: '0.24em',
+                textTransform: 'uppercase',
+                color: 'rgba(242,238,232,0.85)',
+                borderBottom: '1px solid rgba(242,238,232,0.38)',
+                paddingBottom: 4,
+              }}>
+                Try in studio →
+              </Link>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 4-STAGE PROCESS */}
+      <section id="process" style={{
+        background: '#15120F',
+        borderTop: '1px solid rgba(242,238,232,0.10)',
+        padding: '110px clamp(24px, 6.5vw, 100px)',
       }}>
         <div style={{
-          position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
-          width: '500px', height: '500px',
-          background: 'radial-gradient(circle, rgba(16,185,129,0.08) 0%, transparent 70%)',
-          borderRadius: '50%', pointerEvents: 'none',
-        }} />
-        <div style={{ position: 'relative', zIndex: 1 }}>
-          <h2 style={{
-            fontSize: 'clamp(1.5rem, 4vw, 2.5rem)', fontWeight: 800,
-            letterSpacing: '-0.03em', marginBottom: 16,
-          }}>
-            Ready to build?
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'flex-end',
+          flexWrap: 'wrap',
+          gap: 32,
+          marginBottom: 64,
+        }}>
+          <h2 style={{ fontSize: 'clamp(34px, 4.2vw, 60px)', fontWeight: 400, lineHeight: 1.06, letterSpacing: '-0.03em' }}>
+            <span style={{ display: 'block' }}>A prompt becomes a product,</span>
+            <span style={{ display: 'block', color: 'rgba(242,238,232,0.55)' }}>
+              one deliberate <span style={{ color: '#C07A58' }}>stage at a time.</span>
+            </span>
           </h2>
-          <p style={{ fontSize: '1rem', color: '#8b96a5', maxWidth: 500, margin: '0 auto 32px' }}>
-            Join the community. Generate UIs with AI, save your projects, and share with the world.
+          <p style={{ maxWidth: 340, fontSize: 14, lineHeight: 1.65, color: 'rgba(242,238,232,0.6)' }}>
+            Select any stage to inspect how SimplyUI separates AI generation from deterministic visual control.
           </p>
-          <button onClick={() => router.push(user ? '/dashboard' : '/signup')} style={{
-            padding: '14px 36px', borderRadius: 9999, fontSize: '0.92rem', fontWeight: 700,
-            border: 'none', background: 'linear-gradient(135deg, #10b981, #059669)',
-            color: 'white', cursor: 'pointer',
-            boxShadow: '0 0 30px rgba(16,185,129,0.2)',
+        </div>
+
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+          gap: 40,
+          alignItems: 'start',
+        }}>
+          {/* Left stages */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            {STAGES.map((st, idx) => {
+              const active = idx === activeStage
+              return (
+                <button
+                  key={st.badge}
+                  onClick={() => setActiveStage(idx)}
+                  style={{
+                    textAlign: 'left',
+                    padding: '24px 26px',
+                    borderRadius: 14,
+                    border: active ? '1px solid rgba(192,122,88,0.45)' : '1px solid rgba(242,238,232,0.08)',
+                    background: active ? 'rgba(192,122,88,0.06)' : 'rgba(242,238,232,0.02)',
+                    color: '#F2EEE8',
+                    cursor: 'pointer',
+                    transition: 'all 0.25s',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
+                    <span style={{
+                      background: '#C07A58',
+                      color: '#15120F',
+                      fontWeight: 700,
+                      fontSize: 11,
+                      padding: '3px 7px',
+                      borderRadius: 3,
+                    }}>
+                      {st.badge}
+                    </span>
+                    <span style={{ fontSize: 11, letterSpacing: '0.26em', textTransform: 'uppercase', color: 'rgba(242,238,232,0.6)' }}>
+                      {st.label}
+                    </span>
+                  </div>
+                  <h3 style={{ fontSize: 28, fontWeight: 500, lineHeight: 1.1, letterSpacing: '-0.02em', marginBottom: 12 }}>
+                    {st.title[0]}<br />{st.title[1]}
+                  </h3>
+                  <p style={{ fontSize: 14, lineHeight: 1.6, color: 'rgba(242,238,232,0.66)', marginBottom: 14 }}>
+                    {st.desc}
+                  </p>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    {st.bullets.map((b, bi) => (
+                      <div key={bi} style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 10,
+                        fontSize: 10.5,
+                        letterSpacing: '0.22em',
+                        textTransform: 'uppercase',
+                        color: 'rgba(242,238,232,0.75)',
+                      }}>
+                        <span style={{ width: 22, height: 1, background: '#C07A58', display: 'inline-block' }} />
+                        {b}
+                      </div>
+                    ))}
+                  </div>
+                </button>
+              )
+            })}
+          </div>
+
+          {/* Right sticky stage card */}
+          <div style={{
+            position: 'sticky',
+            top: 96,
+            background: '#1D1916',
+            border: '1px solid rgba(242,238,232,0.12)',
+            borderRadius: 16,
+            padding: 32,
+            minHeight: 360,
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
           }}>
-            {user ? 'Go to Dashboard' : 'Create your free account'}
-          </button>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <span style={{
+                background: 'rgba(21,18,15,0.85)',
+                border: '1px solid rgba(242,238,232,0.14)',
+                borderRadius: 8,
+                padding: '8px 14px',
+                fontSize: 10.5,
+                letterSpacing: '0.22em',
+                textTransform: 'uppercase',
+              }}>
+                {currentStage.label}
+              </span>
+              <span style={{ color: '#C07A58' }}>
+                {activeStage === 0 && <Sparkles size={20} />}
+                {activeStage === 1 && <Layers size={20} />}
+                {activeStage === 2 && <Sliders size={20} />}
+                {activeStage === 3 && <Code2 size={20} />}
+              </span>
+            </div>
+
+            <div style={{ margin: '36px 0' }}>
+              <div style={{ fontSize: 11, letterSpacing: '0.24em', textTransform: 'uppercase', color: '#C07A58', marginBottom: 10 }}>
+                Stage {currentStage.badge} / 04
+              </div>
+              <div style={{ fontSize: 32, fontWeight: 500, letterSpacing: '-0.025em', lineHeight: 1.12, marginBottom: 10 }}>
+                {currentStage.previewTitle}
+              </div>
+              <div style={{ fontSize: 14, color: 'rgba(242,238,232,0.65)' }}>
+                {currentStage.previewSub}
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', gap: 6 }}>
+              {STAGES.map((_, i) => (
+                <div key={i} style={{
+                  flex: 1,
+                  height: 3,
+                  borderRadius: 999,
+                  background: i <= activeStage ? '#C07A58' : 'rgba(242,238,232,0.12)',
+                  transition: 'background 0.25s',
+                }} />
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* FOOTER */}
-      <footer style={{
-        padding: '24px 32px', borderTop: '1px solid rgba(255,255,255,0.04)',
-        display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-        fontSize: '0.78rem', color: '#4a5568', flexWrap: 'wrap', gap: 12,
+      {/* WARM SAND STRIP */}
+      <div style={{ height: 14, background: '#EDE3D8' }} />
+
+      {/* CLOSING BAND */}
+      <section style={{
+        background: 'radial-gradient(ellipse 65% 70% at 75% 40%, rgba(192,122,88,0.18), transparent 65%), #1D1A1A',
+        padding: '110px clamp(24px, 6.5vw, 100px) 84px',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'flex-end',
+        flexWrap: 'wrap',
+        gap: 32,
       }}>
-        <div>© 2026 SimplyUI. All rights reserved.</div>
-        <div style={{ display: 'flex', gap: 16 }}>
-          <Github size={16} style={{ opacity: 0.5 }} />
-          <span>Built with Next.js + Groq AI</span>
+        <div>
+          <h2 style={{
+            fontSize: 'clamp(38px, 6vw, 86px)',
+            fontWeight: 500,
+            lineHeight: 0.98,
+            letterSpacing: '-0.03em',
+            textTransform: 'uppercase',
+            marginBottom: 28,
+          }}>
+            SimplyUI<br />Built to stay
+          </h2>
+          <button
+            onClick={() => router.push(user ? '/dashboard' : '/signup')}
+            style={{
+              background: '#F2EEE8',
+              color: '#2A211B',
+              border: 'none',
+              borderRadius: 999,
+              padding: '13px 26px',
+              fontSize: 14,
+              fontWeight: 600,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 8,
+              cursor: 'pointer',
+            }}
+          >
+            {user ? 'Go to Studio' : 'Create free account'} <ArrowRight size={15} />
+          </button>
         </div>
-      </footer>
+
+        <div style={{ textAlign: 'right' }}>
+          <div style={{ fontSize: 40, fontWeight: 500, color: '#C07A58', fontVariantNumeric: 'tabular-nums' }}>0-Token</div>
+          <div style={{ fontSize: 10.5, letterSpacing: '0.26em', textTransform: 'uppercase', opacity: 0.7 }}>
+            Visual Control Studio
+          </div>
+          <div style={{ marginTop: 20, fontSize: 12, color: 'rgba(242,238,232,0.45)' }}>
+            © 2026 SimplyUI
+          </div>
+        </div>
+      </section>
     </div>
   )
 }
