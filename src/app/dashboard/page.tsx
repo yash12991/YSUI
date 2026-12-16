@@ -162,49 +162,91 @@ export default function DashboardPage() {
   return (
     <div style={{
       minHeight: '100vh',
-      background: 'radial-gradient(ellipse 80% 45% at 50% -10%, rgba(169,165,243,0.12), transparent 65%), #100c20',
+      position: 'relative',
+      background: '#060b1e',
       fontFamily: "'Inter', system-ui, sans-serif",
-      color: '#f0f2f5',
+      color: '#ffffff',
+      overflowX: 'hidden',
     }}>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,500&display=swap');
+        @keyframes bloomDash { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.9; } }
+      `}</style>
+
+      {/* Blue-Hour Rainy Window Atmospheric Backdrop */}
+      <div aria-hidden="true" style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none', overflow: 'hidden' }}>
+        <img
+          src="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/7a7598ba-a6f8-42b4-ac39-98279dac4192.jpg"
+          alt=""
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.48 }}
+        />
+        <video
+          src="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/d41b8c1d-f175-43b3-af22-7081133aa8de.mp4"
+          autoPlay
+          muted
+          loop
+          playsInline
+          style={{ position: 'absolute', top: 0, left: '-5.556%', width: '111.111%', height: '100%', objectFit: 'cover', opacity: 0.42 }}
+        />
+        <div style={{
+          position: 'absolute',
+          inset: 0,
+          background: 'linear-gradient(180deg, rgba(6,11,30,0.68) 0%, rgba(6,11,30,0.82) 55%, rgba(6,11,30,0.94) 100%)',
+        }} />
+        <div style={{
+          position: 'absolute', left: '15%', top: '12%', width: 420, height: 300, borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(134,162,255,0.22), transparent 70%)',
+          filter: 'blur(60px)', mixBlendMode: 'screen', animation: 'bloomDash 5.2s ease-in-out infinite',
+        }} />
+        <div style={{
+          position: 'absolute', right: '12%', top: '24%', width: 380, height: 280, borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(160,131,255,0.20), transparent 70%)',
+          filter: 'blur(60px)', mixBlendMode: 'screen', animation: 'bloomDash 5.2s ease-in-out infinite -2.4s',
+        }} />
+      </div>
+
       {/* NAV */}
       <nav style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        padding: '12px 28px', borderBottom: '1px solid rgba(255,255,255,0.06)',
-        backdropFilter: 'blur(16px)', position: 'sticky', top: 0, zIndex: 50,
-        background: 'rgba(9,9,11,0.8)',
+        padding: '12px 28px', borderBottom: '1px solid rgba(132,146,255,0.24)',
+        backdropFilter: 'blur(18px)', WebkitBackdropFilter: 'blur(18px)',
+        position: 'sticky', top: 0, zIndex: 50,
+        background: 'rgba(8,21,62,0.72)',
       }}>
         <Link href="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
           <Logo size="md" />
         </Link>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <Link href="/community" style={{
-            padding: '7px 14px', borderRadius: 9999, fontSize: '0.8rem', fontWeight: 600,
-            color: '#cbd5e1', textDecoration: 'none',
-            border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.03)',
+            padding: '7px 14px', borderRadius: 9999, fontSize: '0.78rem', fontWeight: 500,
+            fontFamily: "'IBM Plex Mono', monospace",
+            color: '#b9c4ea', textDecoration: 'none',
+            border: '1px solid rgba(132,146,255,0.3)', background: 'rgba(8,21,62,0.55)',
           }}>Community</Link>
           {user && (
             <>
               <div style={{
                 display: 'inline-flex', alignItems: 'center', gap: 8,
                 padding: '4px 12px 4px 5px', borderRadius: 9999,
-                background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)',
+                background: 'rgba(8,21,62,0.65)', border: '1px solid rgba(132,146,255,0.3)',
               }}>
                 <span style={{
                   width: 24, height: 24, borderRadius: '50%',
-                  background: 'linear-gradient(135deg, #a9a5f3, #8580e0)',
-                  color: 'white', fontSize: '0.64rem', fontWeight: 800,
+                  background: 'linear-gradient(135deg, #5560FF, #A083FF)',
+                  color: 'white', fontSize: '0.64rem', fontWeight: 700,
                   display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                 }}>
                   {getInitials(user.name, user.email)}
                 </span>
-                <span style={{ fontSize: '0.78rem', color: '#cbd5e1', fontWeight: 500 }}>
+                <span style={{ fontSize: '0.78rem', color: '#dfe3fb', fontWeight: 500 }}>
                   {user.name || user.email.split('@')[0]}
                 </span>
               </div>
               <button onClick={handleLogout} style={{
-                padding: '7px 12px', borderRadius: 9999, fontSize: '0.78rem', fontWeight: 500,
-                border: '1px solid rgba(255,255,255,0.06)',
-                background: 'transparent', color: '#8b96a5', cursor: 'pointer',
+                padding: '7px 12px', borderRadius: 9999, fontSize: '0.76rem', fontWeight: 500,
+                fontFamily: "'IBM Plex Mono', monospace",
+                border: '1px solid rgba(132,146,255,0.24)',
+                background: 'transparent', color: '#b9c4ea', cursor: 'pointer',
                 display: 'flex', alignItems: 'center', gap: 5,
               }}>
                 <LogOut size={12} /> Logout
@@ -214,51 +256,54 @@ export default function DashboardPage() {
         </div>
       </nav>
 
-      <main style={{ maxWidth: 1180, margin: '0 auto', padding: '36px 24px 72px' }}>
+      <main style={{ position: 'relative', zIndex: 1, maxWidth: 1180, margin: '0 auto', padding: '40px 24px 72px' }}>
         {/* HEADER */}
         <div style={{
           display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end',
           marginBottom: 28, flexWrap: 'wrap', gap: 16,
           opacity: mounted ? 1 : 0, transform: mounted ? 'translateY(0)' : 'translateY(16px)',
-          transition: 'all 0.5s cubic-bezier(0.16,1,0.3,1)',
+          transition: 'all 0.5s cubic-bezier(0.2,0.8,0.2,1)',
         }}>
           <div>
             <div style={{
-              display: 'inline-flex', alignItems: 'center', gap: 6,
-              padding: '4px 10px', borderRadius: 9999, marginBottom: 10,
-              background: 'rgba(169,165,243,0.1)', border: '1px solid rgba(169,165,243,0.2)',
-              color: '#c4c1ff', fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.04em',
+              fontFamily: "'IBM Plex Mono', monospace",
+              fontSize: '0.72rem', letterSpacing: '0.08em', textTransform: 'uppercase',
+              color: '#b9c4ea', marginBottom: 8,
             }}>
-              <Sparkles size={11} /> STUDIO WORKSPACE
+              STUDIO WORKSPACE · BLUE HOUR EDITION
             </div>
             <h1 style={{
-              fontSize: '2rem', fontWeight: 800, letterSpacing: '-0.03em', margin: '0 0 6px',
-              background: 'linear-gradient(135deg, #f8fafc 30%, #f8ec9e 100%)',
-              WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
+              fontFamily: "'Newsreader', Georgia, serif",
+              fontSize: 'clamp(2.2rem, 4vw, 3.2rem)', fontWeight: 500, letterSpacing: '0.01em', lineHeight: 1.05,
+              margin: '0 0 8px', color: '#ffffff',
+              textShadow: '0 10px 30px rgba(6,14,42,0.65)',
             }}>
-              {user?.name ? `Welcome back, ${user.name.split(' ')[0]}` : 'Your Projects'}
+              {user?.name ? `Welcome back, ${user.name.split(' ')[0]}` : 'Your Studio'}
             </h1>
-            <p style={{ color: '#8b96a5', fontSize: '0.88rem', margin: 0 }}>
-              Build, preview, and export AI-generated interfaces in one workspace.
+            <p style={{ color: '#dfe3fb', fontSize: '0.94rem', margin: 0 }}>
+              Build, visually refine, and ship React &amp; HTML interfaces from one calm workspace.
             </p>
           </div>
           <button onClick={() => setShowNewProject(true)} style={{
-            padding: '11px 22px', borderRadius: 12, fontSize: '0.86rem', fontWeight: 700,
-            border: 'none', background: 'linear-gradient(135deg, #a9a5f3, #8580e0)',
-            color: '#100c20', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8,
-            boxShadow: '0 4px 24px rgba(169,165,243,0.25)',
+            padding: '11px 22px', borderRadius: 9999, fontSize: '0.84rem', fontWeight: 600,
+            border: 'none', background: '#eef1ff',
+            color: '#08153e', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8,
+            boxShadow: '0 10px 28px rgba(85,96,255,0.28)',
           }}>
             <Plus size={16} /> New Project
           </button>
         </div>
 
-        {/* PROMPT-FIRST GENERATOR BAR */}
+        {/* PROMPT-FIRST GENERATOR BAR (MURMUR GLASS CARD) */}
         <form onSubmit={launchFromPrompt} style={{
-          marginBottom: 24,
-          padding: 16,
+          marginBottom: 26,
+          padding: 18,
           borderRadius: 16,
-          background: 'rgba(169,165,243,0.06)',
-          border: '1px solid rgba(169,165,243,0.24)',
+          background: 'rgba(8, 21, 62, 0.84)',
+          backdropFilter: 'blur(18px)',
+          WebkitBackdropFilter: 'blur(18px)',
+          border: '1px solid rgba(132, 146, 255, 0.38)',
+          boxShadow: '0 24px 60px rgba(3, 8, 26, 0.55)',
           display: 'flex',
           flexDirection: 'column',
           gap: 12,
@@ -273,14 +318,14 @@ export default function DashboardPage() {
                 height: 44,
                 padding: '0 14px',
                 borderRadius: 10,
-                border: '1px solid rgba(196,193,255,0.2)',
-                background: 'rgba(16,12,32,0.85)',
-                color: '#f5f4fb',
+                border: '1px solid rgba(132, 146, 255, 0.32)',
+                background: 'rgba(6, 14, 42, 0.72)',
+                color: '#ffffff',
                 fontSize: '0.86rem',
                 outline: 'none',
               }}
             />
-            <div style={{ display: 'inline-flex', background: 'rgba(16,12,32,0.75)', borderRadius: 10, padding: 3, border: '1px solid rgba(196,193,255,0.16)' }}>
+            <div style={{ display: 'inline-flex', background: 'rgba(6, 14, 42, 0.75)', borderRadius: 10, padding: 3, border: '1px solid rgba(132,146,255,0.26)' }}>
               {(['tsx', 'html'] as const).map(m => (
                 <button
                   key={m}
@@ -292,9 +337,10 @@ export default function DashboardPage() {
                     border: 'none',
                     cursor: 'pointer',
                     fontSize: '0.74rem',
-                    fontWeight: 700,
-                    background: quickMode === m ? '#a9a5f3' : 'transparent',
-                    color: quickMode === m ? '#100c20' : '#b7b5c6',
+                    fontWeight: 600,
+                    fontFamily: "'IBM Plex Mono', monospace",
+                    background: quickMode === m ? 'linear-gradient(135deg, #5560FF, #A083FF)' : 'transparent',
+                    color: quickMode === m ? '#ffffff' : '#b9c4ea',
                   }}
                 >
                   {m === 'tsx' ? 'React TSX' : 'HTML App'}
@@ -307,10 +353,10 @@ export default function DashboardPage() {
               style={{
                 height: 44,
                 padding: '0 20px',
-                borderRadius: 10,
+                borderRadius: 9999,
                 border: 'none',
-                background: quickPrompt.trim() ? '#f8ec9e' : 'rgba(255,255,255,0.06)',
-                color: quickPrompt.trim() ? '#141123' : '#6e6a85',
+                background: quickPrompt.trim() ? '#eef1ff' : 'rgba(255,255,255,0.08)',
+                color: quickPrompt.trim() ? '#08153e' : '#7583bd',
                 fontSize: '0.82rem',
                 fontWeight: 700,
                 cursor: quickPrompt.trim() ? 'pointer' : 'not-allowed',
@@ -323,7 +369,7 @@ export default function DashboardPage() {
             </button>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-            <span style={{ fontSize: '0.7rem', color: '#8b96a5', fontWeight: 600 }}>Try:</span>
+            <span style={{ fontSize: '0.7rem', color: '#7583bd', fontFamily: "'IBM Plex Mono', monospace" }}>TRY:</span>
             {[
               'Midnight indigo SaaS pricing & analytics dashboard',
               'Interactive Pomodoro & task timer app',
@@ -336,9 +382,9 @@ export default function DashboardPage() {
                 style={{
                   padding: '4px 10px',
                   borderRadius: 9999,
-                  border: '1px solid rgba(196,193,255,0.16)',
-                  background: 'rgba(255,255,255,0.03)',
-                  color: '#b7b5c6',
+                  border: '1px solid rgba(132,146,255,0.28)',
+                  background: 'rgba(132,146,255,0.08)',
+                  color: '#dfe3fb',
                   fontSize: '0.72rem',
                   cursor: 'pointer',
                 }}
@@ -355,22 +401,24 @@ export default function DashboardPage() {
           gap: 14, marginBottom: 28,
         }}>
           {[
-            { label: 'Total Projects', value: projects.length, icon: <FolderGit2 size={16} style={{ color: '#c4c1ff' }} /> },
-            { label: 'Saved Versions', value: totalVersions, icon: <Layers size={16} style={{ color: '#60a5fa' }} /> },
-            { label: 'Latest Update', value: projects[0] ? new Date(projects[0].updatedAt).toLocaleDateString() : '—', icon: <Clock size={16} style={{ color: '#a78bfa' }} /> },
+            { label: 'TOTAL PROJECTS', value: projects.length, icon: <FolderGit2 size={16} style={{ color: '#86A2FF' }} /> },
+            { label: 'SAVED VERSIONS', value: totalVersions, icon: <Layers size={16} style={{ color: '#A083FF' }} /> },
+            { label: 'LATEST UPDATE', value: projects[0] ? new Date(projects[0].updatedAt).toLocaleDateString() : '—', icon: <Clock size={16} style={{ color: '#b9c4ea' }} /> },
           ].map((stat, idx) => (
             <div key={idx} style={{
               padding: '16px 18px', borderRadius: 14,
-              background: 'rgba(255,255,255,0.025)', border: '1px solid rgba(255,255,255,0.06)',
+              background: 'rgba(8, 21, 62, 0.78)',
+              backdropFilter: 'blur(16px)',
+              border: '1px solid rgba(132, 146, 255, 0.28)',
               display: 'flex', alignItems: 'center', justifyContent: 'space-between',
             }}>
               <div>
-                <div style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 600, marginBottom: 4 }}>{stat.label}</div>
-                <div style={{ fontSize: '1.35rem', fontWeight: 800, letterSpacing: '-0.02em', color: '#f8fafc' }}>{stat.value}</div>
+                <div style={{ fontSize: '0.68rem', color: '#7583bd', fontFamily: "'IBM Plex Mono', monospace", letterSpacing: '0.05em', marginBottom: 4 }}>{stat.label}</div>
+                <div style={{ fontSize: '1.35rem', fontWeight: 600, letterSpacing: '-0.02em', color: '#ffffff' }}>{stat.value}</div>
               </div>
               <div style={{
                 width: 36, height: 36, borderRadius: 10,
-                background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.06)',
+                background: 'rgba(132,146,255,0.12)', border: '1px solid rgba(132,146,255,0.25)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
               }}>
                 {stat.icon}
@@ -381,27 +429,28 @@ export default function DashboardPage() {
 
         {/* QUICK-START TEMPLATES */}
         <div style={{ marginBottom: 28 }}>
-          <div style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#64748b', marginBottom: 10 }}>
-            Quick Start Templates
+          <div style={{ fontSize: '0.7rem', fontFamily: "'IBM Plex Mono', monospace", letterSpacing: '0.08em', textTransform: 'uppercase', color: '#b9c4ea', marginBottom: 10 }}>
+            QUICK START TEMPLATES
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
             {[
-              { title: 'SaaS Analytics', desc: 'KPI cards, revenue chart, and live user table', emoji: '📊', accent: 'rgba(99,102,241,0.14)' },
-              { title: 'AI Product Landing', desc: 'Hero gradient, feature grid, and pricing tiers', emoji: '✨', accent: 'rgba(169,165,243,0.14)' },
-              { title: 'Interactive App', desc: 'Full-page interactive HTML tool with local state', emoji: '⚡', accent: 'rgba(59,130,246,0.14)' },
-              { title: 'Booking & Checkout', desc: 'Reservation flow with modal confirmation', emoji: '🎟️', accent: 'rgba(245,158,11,0.14)' },
+              { title: 'SaaS Analytics', desc: 'KPI cards, revenue chart, and live user table', emoji: '📊', accent: 'rgba(85,96,255,0.2)' },
+              { title: 'AI Product Landing', desc: 'Hero gradient, feature grid, and pricing tiers', emoji: '✨', accent: 'rgba(134,162,255,0.2)' },
+              { title: 'Interactive App', desc: 'Full-page interactive HTML tool with local state', emoji: '⚡', accent: 'rgba(160,131,255,0.2)' },
+              { title: 'Booking & Checkout', desc: 'Reservation flow with modal confirmation', emoji: '🎟️', accent: 'rgba(132,146,255,0.2)' },
             ].map((tpl, idx) => (
               <button
                 key={idx}
                 onClick={() => openQuickStart(tpl.title, tpl.desc)}
                 style={{
                   textAlign: 'left', padding: '12px 14px', borderRadius: 12,
-                  border: '1px solid rgba(255,255,255,0.06)', background: 'rgba(255,255,255,0.02)',
+                  border: '1px solid rgba(132,146,255,0.26)', background: 'rgba(8,21,62,0.72)',
+                  backdropFilter: 'blur(14px)',
                   cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12,
                   transition: 'all 0.2s', fontFamily: 'inherit',
                 }}
-                onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(169,165,243,0.3)'; e.currentTarget.style.background = 'rgba(255,255,255,0.04)' }}
-                onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.06)'; e.currentTarget.style.background = 'rgba(255,255,255,0.02)' }}
+                onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(134,162,255,0.55)'; e.currentTarget.style.background = 'rgba(12,30,84,0.85)' }}
+                onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(132,146,255,0.26)'; e.currentTarget.style.background = 'rgba(8,21,62,0.72)' }}
               >
                 <span style={{
                   width: 34, height: 34, borderRadius: 9, background: tpl.accent,
@@ -410,8 +459,8 @@ export default function DashboardPage() {
                   {tpl.emoji}
                 </span>
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#f1f5f9', marginBottom: 2 }}>{tpl.title}</div>
-                  <div style={{ fontSize: '0.72rem', color: '#64748b', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{tpl.desc}</div>
+                  <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#ffffff', marginBottom: 2 }}>{tpl.title}</div>
+                  <div style={{ fontSize: '0.72rem', color: '#b9c4ea', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{tpl.desc}</div>
                 </div>
               </button>
             ))}
@@ -424,15 +473,15 @@ export default function DashboardPage() {
           gap: 12, marginBottom: 20, flexWrap: 'wrap',
         }}>
           <div style={{ position: 'relative', flex: '1 1 260px', maxWidth: 360 }}>
-            <Search size={14} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#64748b', pointerEvents: 'none' }} />
+            <Search size={14} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#7583bd', pointerEvents: 'none' }} />
             <input
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Search your projects..."
               style={{
                 width: '100%', height: 38, padding: '0 14px 0 36px',
-                border: '1px solid rgba(255,255,255,0.08)', borderRadius: 10,
-                background: 'rgba(255,255,255,0.03)', color: '#f0f2f5',
+                border: '1px solid rgba(132,146,255,0.3)', borderRadius: 10,
+                background: 'rgba(8,21,62,0.78)', color: '#ffffff',
                 fontSize: '0.82rem', outline: 'none', boxSizing: 'border-box',
               }}
             />
@@ -442,13 +491,13 @@ export default function DashboardPage() {
             onChange={e => setSortBy(e.target.value as 'recent' | 'name')}
             style={{
               height: 38, padding: '0 12px', borderRadius: 10,
-              border: '1px solid rgba(255,255,255,0.08)',
-              background: 'rgba(255,255,255,0.03)', color: '#cbd5e1',
-              fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer', outline: 'none',
+              border: '1px solid rgba(132,146,255,0.3)',
+              background: 'rgba(8,21,62,0.78)', color: '#dfe3fb',
+              fontSize: '0.78rem', fontFamily: "'IBM Plex Mono', monospace", cursor: 'pointer', outline: 'none',
             }}
           >
-            <option value="recent" style={{ background: '#0c0e12' }}>Recently Updated</option>
-            <option value="name" style={{ background: '#0c0e12' }}>Name (A–Z)</option>
+            <option value="recent" style={{ background: '#08153e' }}>Recently Updated</option>
+            <option value="name" style={{ background: '#08153e' }}>Name (A–Z)</option>
           </select>
         </div>
 
@@ -554,25 +603,25 @@ export default function DashboardPage() {
             {filteredProjects.map((project, i) => (
               <div key={project.id} onClick={() => router.push(`/workspace/${project.id}`)} style={{
                 padding: 20, borderRadius: 16,
-                border: '1px solid rgba(255,255,255,0.07)',
-                background: 'rgba(255,255,255,0.02)',
+                border: '1px solid rgba(132,146,255,0.34)',
+                background: 'rgba(8,21,62,0.82)',
+                backdropFilter: 'blur(18px)',
+                boxShadow: '0 18px 44px rgba(3,8,26,0.45)',
                 cursor: 'pointer',
-                transition: 'all 0.22s cubic-bezier(0.4, 0, 0.2, 1)',
+                transition: 'all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1)',
                 opacity: mounted ? 1 : 0, transform: mounted ? 'translateY(0)' : 'translateY(16px)',
                 transitionDelay: `${Math.min(i, 8) * 0.03}s`,
                 display: 'flex', flexDirection: 'column',
               }}
                 onMouseEnter={e => {
-                  e.currentTarget.style.borderColor = 'rgba(169,165,243,0.35)'
-                  e.currentTarget.style.background = 'rgba(169,165,243,0.04)'
-                  e.currentTarget.style.transform = 'translateY(-2px)'
-                  e.currentTarget.style.boxShadow = '0 14px 34px rgba(0,0,0,0.4)'
+                  e.currentTarget.style.borderColor = 'rgba(134,162,255,0.65)'
+                  e.currentTarget.style.background = 'rgba(12,30,84,0.88)'
+                  e.currentTarget.style.transform = 'translateY(-3px)'
                 }}
                 onMouseLeave={e => {
-                  e.currentTarget.style.borderColor = 'rgba(255,255,255,0.07)'
-                  e.currentTarget.style.background = 'rgba(255,255,255,0.02)'
+                  e.currentTarget.style.borderColor = 'rgba(132,146,255,0.34)'
+                  e.currentTarget.style.background = 'rgba(8,21,62,0.82)'
                   e.currentTarget.style.transform = 'none'
-                  e.currentTarget.style.boxShadow = 'none'
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
