@@ -75,6 +75,24 @@ export function applyBorderRadius(code: string, radiusPx: number): string {
     .replace(/border-radius:\s*(?:12|14|16|18|20|24|28)px/g, `border-radius: ${radiusPx}px`)
 }
 
+export const FONT_PRESETS = [
+  { id: 'inter', name: 'Inter', stack: "'Inter', system-ui, sans-serif" },
+  { id: 'newsreader', name: 'Newsreader Serif', stack: "'Newsreader', Georgia, serif" },
+  { id: 'mono', name: 'IBM Plex Mono', stack: "'IBM Plex Mono', monospace" },
+  { id: 'space', name: 'Space Grotesk', stack: "'Space Grotesk', system-ui, sans-serif" },
+]
+
+/** Swap primary fontFamily deterministically (0 AI tokens) */
+export function applyFontFamily(code: string, fontStack: string): string {
+  if (/fontFamily\s*:/.test(code)) {
+    return code.replace(/fontFamily:\s*['"][^'"]+['"]/g, `fontFamily: "${fontStack}"`)
+  }
+  if (/font-family\s*:/.test(code)) {
+    return code.replace(/font-family:\s*[^;]+;/g, `font-family: ${fontStack};`)
+  }
+  return code
+}
+
 /** Replace exact text slot safely (0 AI tokens) */
 export function replaceTextSlot(code: string, oldText: string, newText: string): string {
   if (!oldText || oldText === newText) return code

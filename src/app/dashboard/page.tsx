@@ -30,6 +30,9 @@ export default function DashboardPage() {
   const [newName, setNewName] = useState('')
   const [newDesc, setNewDesc] = useState('')
   const [creating, setCreating] = useState(false)
+  const [quickPrompt, setQuickPrompt] = useState('')
+  const [quickMode, setQuickMode] = useState<'tsx' | 'html'>('tsx')
+  const [quickLaunching, setQuickLaunching] = useState(false)
   const [search, setSearch] = useState('')
   const [sortBy, setSortBy] = useState<'recent' | 'name'>('recent')
   const [mounted, setMounted] = useState(false)
@@ -85,6 +88,31 @@ export default function DashboardPage() {
       alert('Failed to create project')
     } finally {
       setCreating(false)
+    }
+  }
+
+  async function launchFromPrompt(e?: React.FormEvent) {
+    if (e) e.preventDefault()
+    if (!user || !quickPrompt.trim() || quickLaunching) return
+    setQuickLaunching(true)
+    const promptText = quickPrompt.trim()
+    const autoName = promptText.split(/\s+/).slice(0, 4).join(' ').replace(/[^a-zA-Z0-9\s-]/g, '') || 'Untitled UI'
+    try {
+      const res = await fetch('/api/projects', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-user-id': user.id },
+        body: JSON.stringify({ name: autoName, description: promptText.slice(0, 140) }),
+      })
+      const project = await res.json()
+      if (res.ok && project.id) {
+        router.push(`/workspace/${project.id}?prompt=${encodeURIComponent(promptText)}&mode=${quickMode}`)
+      } else {
+        alert(project.error || 'Failed to create project')
+      }
+    } catch {
+      alert('Failed to launch project')
+    } finally {
+      setQuickLaunching(false)
     }
   }
 
@@ -217,12 +245,109 @@ export default function DashboardPage() {
           <button onClick={() => setShowNewProject(true)} style={{
             padding: '11px 22px', borderRadius: 12, fontSize: '0.86rem', fontWeight: 700,
             border: 'none', background: 'linear-gradient(135deg, #a9a5f3, #8580e0)',
-            color: 'white', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8,
+            color: '#100c20', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8,
             boxShadow: '0 4px 24px rgba(169,165,243,0.25)',
           }}>
             <Plus size={16} /> New Project
           </button>
         </div>
+
+        {/* PROMPT-FIRST GENERATOR BAR */}
+        <form onSubmit={launchFromPrompt} style={{
+          marginBottom: 24,
+          padding: 16,
+          borderRadius: 16,
+          background: 'rgba(169,165,243,0.06)',
+          border: '1px solid rgba(169,165,243,0.24)',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 12,
+        }}>
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+            <input
+              value={quickPrompt}
+              onChange={e => setQuickPrompt(e.target.value)}
+              placeholder="Describe a UI to build right now (e.g. 'Luxury coastal penthouse landing page with frosted glass nav')..."
+              style={{
+                flex: '1 1 320px',
+                height: 44,
+                padding: '0 14px',
+                borderRadius: 10,
+                border: '1px solid rgba(196,193,255,0.2)',
+                background: 'rgba(16,12,32,0.85)',
+                color: '#f5f4fb',
+                fontSize: '0.86rem',
+                outline: 'none',
+              }}
+            />
+            <div style={{ display: 'inline-flex', background: 'rgba(16,12,32,0.75)', borderRadius: 10, padding: 3, border: '1px solid rgba(196,193,255,0.16)' }}>
+              {(['tsx', 'html'] as const).map(m => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setQuickMode(m)}
+                  style={{
+                    padding: '7px 12px',
+                    borderRadius: 7,
+                    border: 'none',
+                    cursor: 'pointer',
+                    fontSize: '0.74rem',
+                    fontWeight: 700,
+                    background: quickMode === m ? '#a9a5f3' : 'transparent',
+                    color: quickMode === m ? '#100c20' : '#b7b5c6',
+                  }}
+                >
+                  {m === 'tsx' ? 'React TSX' : 'HTML App'}
+                </button>
+              ))}
+            </div>
+            <button
+              type="submit"
+              disabled={quickLaunching || !quickPrompt.trim()}
+              style={{
+                height: 44,
+                padding: '0 20px',
+                borderRadius: 10,
+                border: 'none',
+                background: quickPrompt.trim() ? '#f8ec9e' : 'rgba(255,255,255,0.06)',
+                color: quickPrompt.trim() ? '#141123' : '#6e6a85',
+                fontSize: '0.82rem',
+                fontWeight: 700,
+                cursor: quickPrompt.trim() ? 'pointer' : 'not-allowed',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+              }}
+            >
+              {quickLaunching ? <><Loader2 size={14} /> Launching...</> : <><Sparkles size={14} /> Generate Now</>}
+            </button>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <span style={{ fontSize: '0.7rem', color: '#8b96a5', fontWeight: 600 }}>Try:</span>
+            {[
+              'Midnight indigo SaaS pricing & analytics dashboard',
+              'Interactive Pomodoro & task timer app',
+              'Editorial architecture studio portfolio',
+            ].map((chip, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => setQuickPrompt(chip)}
+                style={{
+                  padding: '4px 10px',
+                  borderRadius: 9999,
+                  border: '1px solid rgba(196,193,255,0.16)',
+                  background: 'rgba(255,255,255,0.03)',
+                  color: '#b7b5c6',
+                  fontSize: '0.72rem',
+                  cursor: 'pointer',
+                }}
+              >
+                {chip}
+              </button>
+            ))}
+          </div>
+        </form>
 
         {/* STATS STRIP */}
         <div style={{

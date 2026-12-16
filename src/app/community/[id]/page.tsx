@@ -2,11 +2,12 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { useParams } from 'next/navigation'
-import { Sparkles, Heart, ArrowLeft, MessageCircle, Code2, Copy, Check, Clock, User, Eye, ChevronDown, Loader2, Wand2 } from 'lucide-react'
+import { useParams, useRouter } from 'next/navigation'
+import { Sparkles, Heart, ArrowLeft, MessageCircle, Code2, Copy, Check, Clock, User, Eye, ChevronDown, Loader2, Wand2, GitFork } from 'lucide-react'
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism'
 import LivePreview from '@/components/preview/LivePreview'
+import { safeGetUser } from '@/lib/storage'
 
 interface ComponentDetail {
   id: string
@@ -24,6 +25,7 @@ interface ComponentDetail {
 
 export default function CommunityDetailPage() {
   const params = useParams()
+  const router = useRouter()
   const [component, setComponent] = useState<ComponentDetail | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -33,6 +35,7 @@ export default function CommunityDetailPage() {
   const [showComponents, setShowComponents] = useState(false)
   const [generatedPrompt, setGeneratedPrompt] = useState<string | null>(null)
   const [promptLoading, setPromptLoading] = useState(false)
+  const [remixing, setRemixing] = useState(false)
   const [promptCopied, setPromptCopied] = useState(false)
   const [mounted, setMounted] = useState(false)
 
@@ -93,6 +96,49 @@ export default function CommunityDetailPage() {
       setPromptCopied(true)
       setTimeout(() => setPromptCopied(false), 2000)
     } catch {}
+  }
+
+  const handleRemix = async () => {
+    if (!component || remixing) return
+    const user = safeGetUser()
+    if (!user) {
+      router.push('/login')
+      return
+    }
+    setRemixing(true)
+    try {
+      const createRes = await fetch('/api/projects', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-user-id': user.id },
+        body: JSON.stringify({
+          name: `${component.title.slice(0, 40)} (Remix)`,
+          description: `Remixed from community component ${component.id}`,
+        }),
+      })
+      const proj = await createRes.json()
+      if (!createRes.ok || !proj.id) throw new Error(proj.error || 'Failed to create remix')
+
+      const isHtml = component.code.trim().startsWith('<')
+      await fetch(`/api/projects/${proj.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'x-user-id': user.id },
+        body: JSON.stringify({
+          versionNumber: 1,
+          frontendCode: component.code,
+          backendSpec: {
+            outputMode: isHtml ? 'html' : 'tsx',
+            prompt: `Remix of "${component.title}"`,
+            plan: { layout: component.layout || 'single-column', components: [], reasoning: `Remixed from community "${component.title}"` },
+            explanation: { explanation: `Remixed "${component.title}" into your workspace.`, componentChoices: [], layoutReason: 'Community remix' },
+          },
+        }),
+      })
+      router.push(`/workspace/${proj.id}`)
+    } catch {
+      alert('Failed to remix component')
+    } finally {
+      setRemixing(false)
+    }
   }
 
   const cleanDescription = (text: string | null) => {
@@ -215,6 +261,17 @@ export default function CommunityDetailPage() {
                 transition: 'all 0.2s',
               }}>
                 <Heart size={14} fill={liked ? '#fca5a5' : 'none'} /> {component.likes}
+              </button>
+              <button onClick={handleRemix} disabled={remixing} style={{
+                display: 'flex', alignItems: 'center', gap: '6px',
+                padding: '8px 14px', border: 'none',
+                borderRadius: '10px', background: '#f8ec9e',
+                color: '#141123', cursor: remixing ? 'wait' : 'pointer',
+                fontSize: '0.8rem', fontWeight: 700, fontFamily: "'Inter', system-ui, sans-serif",
+                transition: 'all 0.2s',
+              }}>
+                {remixing ? <Loader2 size={14} style={{ animation: 'spin 0.8s linear infinite' }} /> : <GitFork size={14} />}
+                {remixing ? 'Remixing...' : 'Remix in Studio'}
               </button>
               <button onClick={handleGeneratePrompt} disabled={promptLoading} style={{
                 display: 'flex', alignItems: 'center', gap: '6px',

@@ -4,23 +4,41 @@ import React, { useMemo, useState } from 'react'
 import { Palette, Sliders, Type, Zap, Check } from 'lucide-react'
 import {
   THEME_PRESETS,
+  FONT_PRESETS,
   ThemePreset,
   extractTextSlots,
   applyThemePreset,
   applyBorderRadius,
+  applyFontFamily,
   replaceTextSlot,
 } from '@/lib/visual/deterministicModify'
 
 interface VisualEditorPanelProps {
   code: string
   onApplyCode: (nextCode: string, summary: string) => void
+  selectedElement?: { text: string; tag: string } | null
 }
 
-export const VisualEditorPanel: React.FC<VisualEditorPanelProps> = ({ code, onApplyCode }) => {
+export const VisualEditorPanel: React.FC<VisualEditorPanelProps> = ({ code, onApplyCode, selectedElement }) => {
   const slots = useMemo(() => extractTextSlots(code), [code])
   const [drafts, setDrafts] = useState<Record<string, string>>({})
   const [radius, setRadius] = useState<number>(20)
+  const [selectedDraft, setSelectedDraft] = useState('')
   const [appliedFlash, setAppliedFlash] = useState<string | null>(null)
+
+  React.useEffect(() => {
+    if (selectedElement?.text) {
+      setSelectedDraft(selectedElement.text)
+    }
+  }, [selectedElement])
+
+  const handleFont = (name: string, stack: string) => {
+    const next = applyFontFamily(code, stack)
+    if (next !== code) {
+      onApplyCode(next, `⚡ 0-Token Visual Edit: Switched typography to ${name}`)
+      flash(`${name} font`)
+    }
+  }
 
   const flash = (label: string) => {
     setAppliedFlash(label)
@@ -144,6 +162,72 @@ export const VisualEditorPanel: React.FC<VisualEditorPanelProps> = ({ code, onAp
           onChange={e => handleRadius(Number(e.target.value))}
           style={{ width: '100%', accentColor: '#10b981', cursor: 'pointer' }}
         />
+      </div>
+
+      {/* Selected Canvas Element */}
+      {selectedElement?.text && (
+        <div style={{
+          padding: 12,
+          borderRadius: 12,
+          background: 'rgba(169,165,243,0.1)',
+          border: '1px solid rgba(169,165,243,0.35)',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 8,
+        }}>
+          <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#a9a5f3', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+            Selected &lt;{selectedElement.tag.toLowerCase()}&gt; on Canvas
+          </div>
+          <div style={{ display: 'flex', gap: 6 }}>
+            <input
+              value={selectedDraft}
+              onChange={e => setSelectedDraft(e.target.value)}
+              onKeyDown={e => { if (e.key === 'Enter') handleApplyText(selectedElement.text, selectedDraft) }}
+              style={{
+                flex: 1, height: 34, padding: '0 10px', borderRadius: 8,
+                border: '1px solid rgba(169,165,243,0.35)',
+                background: 'rgba(16,12,32,0.7)', color: '#f8fafc',
+                fontSize: '0.78rem', outline: 'none', fontFamily: 'inherit',
+              }}
+            />
+            <button
+              onClick={() => handleApplyText(selectedElement.text, selectedDraft)}
+              disabled={!selectedDraft.trim() || selectedDraft.trim() === selectedElement.text}
+              style={{
+                padding: '0 12px', height: 34, borderRadius: 8, border: 'none',
+                background: selectedDraft.trim() && selectedDraft.trim() !== selectedElement.text ? '#a9a5f3' : 'rgba(255,255,255,0.06)',
+                color: selectedDraft.trim() && selectedDraft.trim() !== selectedElement.text ? '#100c20' : '#64748b',
+                fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer',
+              }}
+            >
+              Update
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Typography */}
+      <div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.74rem', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 10 }}>
+          <Type size={13} /> Font Pairing (0 Tokens)
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8 }}>
+          {FONT_PRESETS.map(fp => (
+            <button
+              key={fp.id}
+              onClick={() => handleFont(fp.name, fp.stack)}
+              style={{
+                padding: '8px 10px', borderRadius: 10,
+                border: '1px solid rgba(255,255,255,0.08)',
+                background: 'rgba(255,255,255,0.025)',
+                color: '#e2e8f0', fontSize: '0.75rem', fontWeight: 600,
+                cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit',
+              }}
+            >
+              {fp.name}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Extracted Text Slots */}

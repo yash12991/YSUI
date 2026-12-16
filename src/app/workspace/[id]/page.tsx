@@ -74,8 +74,10 @@ export default function WorkspacePage() {
   const [currentTitle, setCurrentTitle] = useState('')
   const [projectFiles, setProjectFiles] = useState<ProjectFile[]>([])
   const [zeroTokenEdits, setZeroTokenEdits] = useState(0)
+  const [selectedElement, setSelectedElement] = useState<{ text: string; tag: string } | null>(null)
 
   const versionCounterRef = useRef(0)
+  const autoPromptRanRef = useRef(false)
 
   useEffect(() => {
     const u = safeGetUser()
@@ -378,6 +380,19 @@ export default function WorkspacePage() {
     }
   }, [currentCode, currentHtml, currentVersion, applyGenerationResult, applyHtmlResult, previewLayout, componentList, user, projectId, currentTitle, saveGeneration])
 
+  // Auto-generate when launched from Dashboard Prompt-First bar (?prompt=...&mode=...)
+  useEffect(() => {
+    if (!user || autoPromptRanRef.current || typeof window === 'undefined') return
+    const params = new URLSearchParams(window.location.search)
+    const initialPrompt = params.get('prompt')
+    const initialMode = params.get('mode') === 'html' ? 'html' : 'tsx'
+    if (initialPrompt && !currentCode && !currentHtml) {
+      autoPromptRanRef.current = true
+      window.history.replaceState({}, '', `/workspace/${projectId}`)
+      handleSendMessage(initialMode === 'html' ? `${initialPrompt} (standalone interactive HTML app)` : initialPrompt)
+    }
+  }, [user, projectId, currentCode, currentHtml, handleSendMessage])
+
   const handleRegenerate = useCallback(async () => {
     const lastUserMsg = [...messages].reverse().find(m => m.role === 'user')
     if (!lastUserMsg) return
@@ -403,6 +418,11 @@ export default function WorkspacePage() {
   }, [])
 
   const hasOutput = !!(currentCode || currentHtml)
+
+  const handleCanvasElementSelect = useCallback((text: string, tag: string) => {
+    setSelectedElement({ text, tag })
+    setActiveTab('visual')
+  }, [])
 
   function handleLogout() {
     safeClearUser()
@@ -546,6 +566,7 @@ export default function WorkspacePage() {
                     htmlOutput={currentHtml || undefined}
                     outputMode={outputMode}
                     title={currentTitle}
+                    onElementSelect={handleCanvasElementSelect}
                   />
                 </div>
               </div>
@@ -553,7 +574,7 @@ export default function WorkspacePage() {
             {activeTab === 'visual' && (
               <div className={styles.splitView}>
                 <div className={styles.splitLeft}>
-                  <VisualEditorPanel code={currentCode || currentHtml} onApplyCode={handleVisualApply} />
+                  <VisualEditorPanel code={currentCode || currentHtml} onApplyCode={handleVisualApply} selectedElement={selectedElement} />
                 </div>
                 <div className={styles.splitRight}>
                   <PreviewPanel
@@ -566,6 +587,7 @@ export default function WorkspacePage() {
                     htmlOutput={currentHtml || undefined}
                     outputMode={outputMode}
                     title={currentTitle}
+                    onElementSelect={handleCanvasElementSelect}
                   />
                 </div>
               </div>
@@ -584,6 +606,7 @@ export default function WorkspacePage() {
                 htmlOutput={currentHtml || undefined}
                 outputMode={outputMode}
                 title={currentTitle}
+                onElementSelect={handleCanvasElementSelect}
               />
             )}
           </div>

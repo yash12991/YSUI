@@ -6,6 +6,7 @@ interface LivePreviewProps {
   code: string;
   outputMode?: 'tsx' | 'html' | 'nextjs'; // 'nextjs' = /preview route via Next.js native compilation
   title?: string;
+  onElementSelect?: (text: string, tag: string) => void;
 }
 
 
@@ -403,6 +404,18 @@ window.addEventListener('unhandledrejection', function(e) {
   window.parent.postMessage({ type: 'PREVIEW_ERROR', message: msg }, '*');
 });
 document.addEventListener('click', function(e) {
+  if (window.__YSUI_INSPECT) {
+    var el = e.target;
+    if (el && el !== document.body && el !== document.documentElement) {
+      e.preventDefault();
+      e.stopPropagation();
+      var txt = (el.innerText || el.textContent || '').trim();
+      if (txt && txt.length <= 120) {
+        window.parent.postMessage({ type: 'PREVIEW_ELEMENT_SELECTED', text: txt, tag: el.tagName || 'DIV' }, '*');
+      }
+      return;
+    }
+  }
   var link = e.target && e.target.closest ? e.target.closest('a') : null;
   if (!link) return;
   var href = link.getAttribute('href') || '';
@@ -410,6 +423,27 @@ document.addEventListener('click', function(e) {
   e.preventDefault();
   if (/^https?:\/\//i.test(href)) {
     window.open(href, '_blank', 'noopener,noreferrer');
+  }
+}, true);
+window.addEventListener('message', function(e) {
+  if (e.data && e.data.type === 'TOGGLE_INSPECT') {
+    window.__YSUI_INSPECT = !!e.data.enabled;
+    document.body.style.cursor = window.__YSUI_INSPECT ? 'crosshair' : '';
+  }
+});
+document.addEventListener('mouseover', function(e) {
+  if (!window.__YSUI_INSPECT) return;
+  var el = e.target;
+  if (el && el !== document.body && el !== document.documentElement) {
+    el.__prevOutline = el.style.outline;
+    el.style.outline = '2px solid #a9a5f3';
+  }
+});
+document.addEventListener('mouseout', function(e) {
+  if (!window.__YSUI_INSPECT) return;
+  var el = e.target;
+  if (el && el !== document.body && el !== document.documentElement) {
+    el.style.outline = el.__prevOutline || '';
   }
 });
 </script>
@@ -502,11 +536,22 @@ function buildDirectHTML(html: string): string {
 
 // ── LivePreview Component ──
 
-const LivePreview: React.FC<LivePreviewProps> = ({ code, outputMode = 'tsx', title }) => {
+const LivePreview: React.FC<LivePreviewProps> = ({ code, outputMode = 'tsx', title, onElementSelect }) => {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [viewport, setViewport] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
+  const [zoom, setZoom] = useState<number>(100);
+  const [inspectMode, setInspectMode] = useState(false);
+
+  const toggleInspect = useCallback(() => {
+    setInspectMode(prev => {
+      const next = !prev;
+      iframeRef.current?.contentWindow?.postMessage({ type: 'TOGGLE_INSPECT', enabled: next }, '*');
+      return next;
+    });
+  }, []);
 
   const handleRefresh = useCallback(() => {
     setError(null);
@@ -553,6 +598,8 @@ const LivePreview: React.FC<LivePreviewProps> = ({ code, outputMode = 'tsx', tit
       if (e.data?.type === 'PREVIEW_ERROR') {
         setError(e.data.message);
         setLoading(false);
+      } else if (e.data?.type === 'PREVIEW_ELEMENT_SELECTED' && onElementSelect) {
+        onElementSelect(e.data.text, e.data.tag);
       }
     };
     window.addEventListener('message', handleMessage);
@@ -561,7 +608,7 @@ const LivePreview: React.FC<LivePreviewProps> = ({ code, outputMode = 'tsx', tit
       clearTimeout(timer);
       window.removeEventListener('message', handleMessage);
     };
-  }, [iframeHtml, code, outputMode]);
+  }, [iframeHtml, code, outputMode, onElementSelect]);
 
   const handleOpenTab = useCallback(() => {
     if (outputMode === 'nextjs') {
@@ -610,14 +657,71 @@ const LivePreview: React.FC<LivePreviewProps> = ({ code, outputMode = 'tsx', tit
     );
   }
 
+  const frameWidth = viewport === 'mobile' ? 390 : viewport === 'tablet' ? 768 : '100%';
+  const scale = zoom / 100;
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%', minHeight: 0 }}>
-      {/* Toolbar */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 10px', borderBottom: '1px solid rgba(255,255,255,0.05)', flexShrink: 0, background: 'rgba(0,0,0,0.2)' }}>
+      {/* Canvas & Device Toolbar */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 10px', borderBottom: '1px solid rgba(196,193,255,0.12)', flexShrink: 0, background: 'rgba(16,12,32,0.85)', flexWrap: 'wrap' }}>
         {outputMode === 'html' && (
-          <span style={{ fontSize: '0.62rem', color: '#10b981', background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.2)', borderRadius: 5, padding: '2px 7px', fontWeight: 700, letterSpacing: '0.06em', marginRight: 'auto' }}>⚡ FULL APP</span>
+          <span style={{ fontSize: '0.62rem', color: '#a9a5f3', background: 'rgba(169,165,243,0.12)', border: '1px solid rgba(169,165,243,0.25)', borderRadius: 5, padding: '2px 7px', fontWeight: 700, letterSpacing: '0.06em' }}>⚡ FULL APP</span>
         )}
-        <div style={{ marginLeft: outputMode !== 'html' ? 'auto' : 0, display: 'flex', gap: 6 }}>
+
+        {/* Device Viewport Switcher */}
+        <div style={{ display: 'inline-flex', background: 'rgba(255,255,255,0.04)', borderRadius: 6, padding: 2, border: '1px solid rgba(255,255,255,0.07)' }}>
+          {([
+            { id: 'desktop', label: '🖥' },
+            { id: 'tablet', label: '📱768' },
+            { id: 'mobile', label: '📱390' },
+          ] as const).map(vp => (
+            <button
+              key={vp.id}
+              onClick={() => setViewport(vp.id)}
+              title={`${vp.id} viewport`}
+              style={{
+                padding: '2px 7px', borderRadius: 4, border: 'none', cursor: 'pointer', fontSize: '0.68rem', fontFamily: 'inherit',
+                background: viewport === vp.id ? '#a9a5f3' : 'transparent',
+                color: viewport === vp.id ? '#100c20' : '#8b99a6',
+                fontWeight: viewport === vp.id ? 700 : 500,
+              }}
+            >
+              {vp.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Canvas Zoom */}
+        <select
+          value={zoom}
+          onChange={e => setZoom(Number(e.target.value))}
+          title="Canvas zoom"
+          style={{
+            padding: '2px 6px', borderRadius: 6, border: '1px solid rgba(255,255,255,0.08)',
+            background: 'rgba(255,255,255,0.04)', color: '#b7b5c6', fontSize: '0.68rem', fontFamily: 'inherit', cursor: 'pointer',
+          }}
+        >
+          {[50, 75, 100, 125].map(z => (
+            <option key={z} value={z} style={{ background: '#100c20' }}>{z}%</option>
+          ))}
+        </select>
+
+        {onElementSelect && outputMode !== 'html' && (
+          <button
+            onClick={toggleInspect}
+            title="Click elements in preview to edit copy"
+            style={{
+              padding: '3px 9px', borderRadius: 6, cursor: 'pointer', fontSize: '0.68rem', fontFamily: 'inherit', fontWeight: 600,
+              border: inspectMode ? '1px solid #f8ec9e' : '1px solid rgba(255,255,255,0.08)',
+              background: inspectMode ? 'rgba(248,236,158,0.16)' : 'rgba(255,255,255,0.04)',
+              color: inspectMode ? '#f8ec9e' : '#b7b5c6',
+            }}
+          >
+            ✦ {inspectMode ? 'Selecting' : 'Select'}
+          </button>
+        )}
+
+        <div style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>
           <button onClick={handleRefresh} style={{ padding: '3px 10px', borderRadius: 6, border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.04)', color: '#8b99a6', cursor: 'pointer', fontSize: '0.7rem', fontFamily: 'inherit' }} title="Refresh preview">
             ↻ Refresh
           </button>
@@ -625,41 +729,72 @@ const LivePreview: React.FC<LivePreviewProps> = ({ code, outputMode = 'tsx', tit
             ↗ Open
           </button>
           {outputMode === 'html' && (
-            <button onClick={handleDownload} style={{ padding: '3px 10px', borderRadius: 6, border: '1px solid rgba(16,185,129,0.25)', background: 'rgba(16,185,129,0.08)', color: '#10b981', cursor: 'pointer', fontSize: '0.7rem', fontFamily: 'inherit' }} title="Download HTML">
+            <button onClick={handleDownload} style={{ padding: '3px 10px', borderRadius: 6, border: '1px solid rgba(169,165,243,0.35)', background: 'rgba(169,165,243,0.12)', color: '#a9a5f3', cursor: 'pointer', fontSize: '0.7rem', fontFamily: 'inherit' }} title="Download HTML">
               ↓ Download
             </button>
           )}
         </div>
       </div>
 
-      {/* Preview area */}
-      <div style={{ position: 'relative', flex: 1, minHeight: 0, overflow: 'hidden' }}>
+      {/* Dotted Canvas Area */}
+      <div style={{
+        position: 'relative',
+        flex: 1,
+        minHeight: 0,
+        overflow: 'auto',
+        backgroundColor: '#0b0916',
+        backgroundImage: 'radial-gradient(rgba(169,165,243,0.14) 1px, transparent 1px)',
+        backgroundSize: '20px 20px',
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'stretch',
+        padding: viewport === 'desktop' && zoom === 100 ? 0 : 18,
+      }}>
         {loading && (
-          <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#09090b', zIndex: 10, gap: 10, fontSize: '0.82rem', color: '#6b7280' }}>
+          <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#100c20', zIndex: 10, gap: 10, fontSize: '0.82rem', color: '#b7b5c6' }}>
             <span style={{ animation: 'spin 1s linear infinite', display: 'inline-block', fontSize: '1rem' }}>⟳</span>
             Rendering preview…
             <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
           </div>
         )}
         {error && (
-          <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: '#09090b', zIndex: 10, gap: 12, padding: 24 }}>
+          <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: '#100c20', zIndex: 10, gap: 12, padding: 24 }}>
             <div style={{ fontSize: '1.5rem' }}>⚠️</div>
-            <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#f87171' }}>Preview Error</div>
-            <div style={{ fontSize: '0.75rem', color: '#6b7280', textAlign: 'center', maxWidth: 400, lineHeight: 1.6 }}>{error}</div>
-            <button onClick={handleOpenTab} style={{ marginTop: 8, padding: '8px 18px', borderRadius: 8, border: '1px solid rgba(239,68,68,0.3)', background: 'rgba(239,68,68,0.08)', color: '#f87171', cursor: 'pointer', fontSize: '0.8rem', fontFamily: 'inherit' }}>
+            <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#fca5a5' }}>Preview Error</div>
+            <div style={{ fontSize: '0.75rem', color: '#b7b5c6', textAlign: 'center', maxWidth: 400, lineHeight: 1.6 }}>{error}</div>
+            <button onClick={handleOpenTab} style={{ marginTop: 8, padding: '8px 18px', borderRadius: 8, border: '1px solid rgba(252,165,165,0.3)', background: 'rgba(252,165,165,0.08)', color: '#fca5a5', cursor: 'pointer', fontSize: '0.8rem', fontFamily: 'inherit' }}>
               Open in tab
             </button>
           </div>
         )}
-        <iframe
-          key={refreshKey}
-          ref={iframeRef}
-          title="Live Preview"
-          srcDoc={iframeHtml}
-          onLoad={() => setLoading(false)}
-          sandbox="allow-scripts allow-forms"
-          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 'none', display: 'block', opacity: loading || error ? 0 : 1, transition: 'opacity 300ms ease' }}
-        />
+        <div style={{
+          width: frameWidth,
+          height: viewport === 'desktop' && zoom === 100 ? '100%' : '100%',
+          minHeight: 360,
+          transform: scale !== 1 ? `scale(${scale})` : undefined,
+          transformOrigin: 'top center',
+          borderRadius: viewport === 'desktop' && zoom === 100 ? 0 : 14,
+          overflow: 'hidden',
+          border: viewport === 'desktop' && zoom === 100 ? 'none' : '1px solid rgba(196,193,255,0.28)',
+          boxShadow: viewport === 'desktop' && zoom === 100 ? 'none' : '0 24px 64px rgba(0,0,0,0.55)',
+          position: 'relative',
+          flexShrink: 0,
+        }}>
+          <iframe
+            key={refreshKey}
+            ref={iframeRef}
+            title="Live Preview"
+            srcDoc={iframeHtml}
+            onLoad={() => {
+              setLoading(false);
+              if (inspectMode) {
+                iframeRef.current?.contentWindow?.postMessage({ type: 'TOGGLE_INSPECT', enabled: true }, '*');
+              }
+            }}
+            sandbox="allow-scripts allow-forms"
+            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 'none', display: 'block', opacity: loading || error ? 0 : 1, transition: 'opacity 300ms ease' }}
+          />
+        </div>
       </div>
     </div>
   );
