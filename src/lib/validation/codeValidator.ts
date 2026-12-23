@@ -74,7 +74,7 @@ export function validateGeneratedCode(code: string): ValidationResult {
   }
 
   // Check for unknown components (JSX tags not in allowed list and not HTML)
-  const jsxTagRegex = /<([A-Z][a-zA-Z]*)/g;
+  const jsxTagRegex = /<([A-Z][A-Za-z0-9_]*)/g;
   let match;
   const usedComponents = new Set<string>();
   while ((match = jsxTagRegex.exec(code)) !== null) {
@@ -82,6 +82,12 @@ export function validateGeneratedCode(code: string): ValidationResult {
   }
 
   const htmlLikeTags = new Set(['React', 'Fragment', 'GeneratedUI']);
+  // Local components are allowed when defined in the generated file.
+  const localDeclarations = /(?:function\s+|(?:const|let|class)\s+)([A-Z][A-Za-z0-9_]*)\b/g;
+  let declaration;
+  while ((declaration = localDeclarations.exec(code)) !== null) {
+    htmlLikeTags.add(declaration[1]);
+  }
   for (const tag of usedComponents) {
     if (!allowedComponents.includes(tag as ComponentType) && !htmlLikeTags.has(tag)) {
       errors.push(`Unknown component used: <${tag}>. Only allowed: ${allowedComponents.join(', ')}`);
