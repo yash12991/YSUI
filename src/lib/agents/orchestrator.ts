@@ -27,7 +27,7 @@ export async function orchestrateGeneration(
   console.log('[Orchestrator] Planner complete. Layout:', plan.layout, 'Components:', plan.components.length);
 
   console.log('[Orchestrator] Step 2: Running Generator...');
-  const generation = await runGenerator(plan);
+  const generation = await runGenerator(plan, sanitizedPrompt);
   console.log('[Orchestrator] Generator complete. Components used:', generation.componentList);
 
   const validation = validateGeneratedCode(generation.code);

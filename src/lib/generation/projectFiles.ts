@@ -140,24 +140,15 @@ export default function HomePage() {
     {
       path: 'app/globals.css',
       content: `:root {
-  color-scheme: dark;
-  --bg: #09090b;
-  --panel: rgba(255,255,255,0.04);
-  --border: rgba(255,255,255,0.10);
-  --text: #f8fafc;
-  --muted: #a1a1aa;
-  --accent: #10b981;
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; }
 html, body { min-height: 100%; }
 body {
   margin: 0;
-  background:
-    radial-gradient(circle at 18% 10%, rgba(16,185,129,.14), transparent 30%),
-    radial-gradient(circle at 82% 0%, rgba(59,130,246,.12), transparent 30%),
-    var(--bg);
-  color: var(--text);
+  background: #fff;
+  color: #17212b;
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 

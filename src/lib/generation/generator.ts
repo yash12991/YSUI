@@ -1,3 +1,4 @@
+import { UI_DESIGN_BRIEF } from '../design/brief'
 import { GenerationRequest, GenerationResult, GeneratedProjectFile } from './types'
 import { callAI } from '../agents/aiProvider'
 import {
@@ -175,7 +176,20 @@ Return as JSON.
    * Generate frontend code
    */
   private async generateFrontend() {
-    const prompt = `
+    const reactPrompt = `Build the frontend for this project.
+
+Name: ${this.request.projectName}
+Description: ${this.request.description}
+Type: ${this.request.projectType}
+Frontend: ${this.request.techStack.frontend}
+Pages: ${this.request.pages?.join(', ') || 'Choose pages that support the main task'}
+Features: ${this.request.features.join(', ') || 'Use the description'}
+
+${UI_DESIGN_BRIEF}
+
+Return one complete React TSX component as source code only, with a default export. Include scoped CSS in a style element and all helper components and sample data in the same file. Use React hooks for the main interactions. For Next.js include 'use client' when needed. Avoid imports other than React. Do not return markdown or a directory listing.`;
+
+    const otherFrameworkPrompt = `
 Generate production-ready ${this.request.techStack.frontend} code for this project:
 - Type: ${this.request.projectType}
 - Pages: ${this.request.pages?.join(', ')}
@@ -198,12 +212,14 @@ Use:
 Return complete, working code.
 `
 
+    const prompt = this.request.techStack.frontend === 'react' || this.request.techStack.frontend === 'next'
+      ? reactPrompt : otherFrameworkPrompt;
+
     try {
       const code = await callAI(prompt)
-      return code
+      return code.trim().replace(/^```(?:tsx|jsx|typescript|javascript)?\s*\n/i, '').replace(/\n```\s*$/, '')
     } catch {
-      console.warn('Frontend generation failed, using template')
-      return this.getDefaultFrontendTemplate()
+      throw new Error('Frontend generation failed')
     }
   }
 

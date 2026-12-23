@@ -10,27 +10,23 @@ interface LivePreviewProps {
 }
 
 
-// Dark theme base CSS for TSX-mode iframes
+// Neutral defaults let generated styles define the visual direction.
 const IFRAME_BASE_CSS = `
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  *, *::before, *::after { box-sizing: border-box; }
   body {
-    background: #09090b;
-    color: #eceff2;
-    font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif;
-    font-size: 14px;
+    margin: 0;
+    background: #fff;
+    color: #17212b;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-size: 16px;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     min-height: 100vh;
   }
-  ::-webkit-scrollbar { width: 6px; height: 6px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
-  * { outline-color: #10b981; }
-  a { color: #10b981; text-decoration: none; }
-  h1, h2, h3, h4, h5, h6 { letter-spacing: -0.02em; color: #eceff2; line-height: 1.2; }
-  p { color: #c8d0d9; line-height: 1.65; }
-  button { cursor: pointer; font-family: inherit; }
-  input, select, textarea { font-family: inherit; }
+  :where(button, input, select, textarea) { font: inherit; }
+  :where(button) { cursor: pointer; }
+  :where(a) { color: inherit; }
+  :where(h1, h2, h3, h4, h5, h6) { line-height: 1.2; }
 `;
 
 // All UI components as self-contained inline JS (no CSS modules, all inline styles)
@@ -373,7 +369,8 @@ function buildIframeHTML(code: string, origin = ''): string {
     .replace(/^\s*export\s+\{[\s\S]*?\};?\s*$/gm, '')
     .replace(/^\s*export\s+(?=(?:function|class|const|let|var|async|interface|type)\b)/gm, '');
 
-  const encodedSource = JSON.stringify(transformedCode);
+  // Keep generated strings from closing the enclosing preview script.
+  const encodedSource = JSON.stringify(transformedCode).replace(/</g, '\\u003c');
 
   return `<!DOCTYPE html>
 <html lang="en">
